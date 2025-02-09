@@ -7,6 +7,11 @@ spec:
     app: hypatian-web
   ports:
     - protocol: TCP
+      name: http
       port: 80
       targetPort: 80
-  type: LoadBalancer
+    - protocol: TCP
+      name: https
+      port: 443
+      targetPort: 443
+  type: ClusterIP
