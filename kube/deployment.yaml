@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hypatian-web
+  labels:
+    app: hypatian-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hypatian-web
+  template:
+    metadata:
+      labels:
+        app: hypatian-web
+    spec:
+      containers:
+      - name: hypatian-react
+        image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest  # Use the locally built image
+        imagePullPolicy: Always  # Prevent Kubernetes from trying to pull from a registry
+        ports:
+        - containerPort: 80
+      imagePullSecrets:
+      - name: ecr-registry-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hypatian-web-service
+spec:
+  selector:
+    app: hypatian-web
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
