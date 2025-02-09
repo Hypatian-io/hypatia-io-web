@@ -1,35 +1,85 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Container, AppBar, Toolbar, Typography, Box, CssBaseline, Button, Card, CardContent, Stack } from "@mui/material";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Services from "./pages/Services";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import "./styles/global.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const HeroSection: React.FC = () => (
+  <Box className="hero-section" sx={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", py: 10, width: "100%" }}>
+    <Container maxWidth="lg" sx={{ textAlign: "center" }}>
+      <Typography variant="h2" fontWeight={700} fontFamily="'Poppins', sans-serif" gutterBottom>
+        The simplest cloud that scales with you.
+      </Typography>
+      <Typography variant="h5" color="textSecondary" gutterBottom>
+        High-performance, cost-effective cloud solutions for AI, ML, and modern applications.
+      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, mt: 4 }}>
+        <img src="/logo.webp" alt="Hypatian Systems Logo" className="logo" style={{ maxWidth: "400px", height: "auto" }} />
+        <img src="/placeholder-image.webp" alt="Cloud Platform UI" className="hero-image" style={{ maxWidth: "400px", height: "auto", borderRadius: "10px" }} />
+      </Box>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} mt={4} justifyContent="center">
+        <Button variant="contained" color="primary" size="large">
+          Sign up with email
+        </Button>
+        <Button variant="outlined" color="primary" size="large">
+          Learn More
+        </Button>
+      </Stack>
+    </Container>
+  </Box>
+);
 
+const FeaturesSection: React.FC = () => (
+  <Container maxWidth="lg" sx={{ mt: 8, textAlign: "center" }}>
+    <Typography variant="h4" fontWeight={700} gutterBottom>
+      What's new on Hypatian Cloud
+    </Typography>
+    <Stack direction={{ xs: "column", sm: "row" }} spacing={4} justifyContent="center" mt={3}>
+      {["AI Compute Optimization", "Scalable Kubernetes", "Low-Cost Bare Metal"].map((title, index) => (
+        <Card elevation={3} sx={{ flex: 1, minWidth: "250px", maxWidth: "320px" }} key={index}>
+          <CardContent>
+            <Typography variant="h6" fontWeight={700}>{title}</Typography>
+            <Typography variant="body1" color="textSecondary" mt={1}>
+              Enhancing our AI-driven cloud services with improved scalability and affordability.
+            </Typography>
+          </CardContent>
+        </Card>
+      ))}
+    </Stack>
+  </Container>
+);
+
+const App: React.FC = () => {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <Box className="app-container" sx={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", width: "100%" }}>
+      <CssBaseline />
+      <Router>
+        <AppBar position="fixed" color="default" elevation={2}>
+          <Container maxWidth="lg">
+            <Toolbar sx={{ display: "flex", justifyContent: "center" }}>
+              <Navbar />
+            </Toolbar>
+          </Container>
+        </AppBar>
+        <Box mt={12} display="flex" flexDirection="column" alignItems="center" justifyContent="center" width="100%">
+          <HeroSection />
+          <FeaturesSection />
+        </Box>
+        <Container maxWidth="md" sx={{ mt: 10, display: "flex", justifyContent: "center" }}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/services" element={<Services />} />
+          </Routes>
+        </Container>
+        <Footer />
+      </Router>
+    </Box>
+  );
+};
 
-export default App
+export default App;
