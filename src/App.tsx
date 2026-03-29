@@ -1,11 +1,16 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { Container, AppBar, Toolbar, Typography, Box, CssBaseline, Button, Card, CardContent, Stack } from "@mui/material";
+import { Container, AppBar, Toolbar, Box, CssBaseline, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
+import CorporateUsers from "./pages/CorporateUsers";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { AuthProvider } from "./context/AuthContext";
 import "./styles/global.css";
 
 const HeroSection: React.FC = () => (
@@ -55,30 +60,39 @@ const FeaturesSection: React.FC = () => (
 
 const App: React.FC = () => {
   return (
-    <Box className="app-container" sx={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", width: "100%" }}>
-      <CssBaseline />
-      <Router>
-        <AppBar position="fixed" color="default" elevation={2}>
-          <Container maxWidth="lg">
-            <Toolbar sx={{ display: "flex", justifyContent: "center" }}>
-              <Navbar />
-            </Toolbar>
-          </Container>
-        </AppBar>
-        <Box mt={12} display="flex" flexDirection="column" alignItems="center" justifyContent="center" width="100%">
-          <HeroSection />
-          <FeaturesSection />
-        </Box>
-        <Container maxWidth="md" sx={{ mt: 10, display: "flex", justifyContent: "center" }}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/services" element={<Services />} />
-          </Routes>
-        </Container>
-        <Footer />
-      </Router>
-    </Box>
+    <AuthProvider>
+      <Box className="app-container" sx={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", width: "100%" }}>
+        <CssBaseline />
+        <Router>
+          <AppBar position="fixed" color="default" elevation={2}>
+            <Container maxWidth="lg">
+              <Toolbar sx={{ display: "flex", justifyContent: "center" }}>
+                <Navbar />
+              </Toolbar>
+            </Container>
+          </AppBar>
+          
+          <Box component="main" sx={{ mt: 10, width: "100%" }}>
+            <Routes>
+              <Route path="/" element={
+                <>
+                  <HeroSection />
+                  <FeaturesSection />
+                  <Home />
+                </>
+              } />
+              <Route path="/about" element={<About />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/corporate" element={<CorporateUsers />} />
+            </Routes>
+          </Box>
+          <Footer />
+        </Router>
+      </Box>
+    </AuthProvider>
   );
 };
 

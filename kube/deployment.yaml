@@ -22,7 +22,6 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - kubeworker1
                       - kubeworker2
       containers:
       - name: hypatian-react
