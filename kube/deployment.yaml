@@ -14,10 +14,20 @@ spec:
       labels:
         app: hypatian-web
     spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - kubeworker1
+                      - kubeworker2
       containers:
       - name: hypatian-react
         image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest  # Use the locally built image
-        imagePullPolicy: Always  # Prevent Kubernetes from trying to pull from a registry
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
       imagePullSecrets:
