@@ -25,3 +25,4 @@ dist-ssr
 
 # Kube secrets
 kube/ecr-secret.yaml
+kube/cert-secret.yaml
