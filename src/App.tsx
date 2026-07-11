@@ -8,6 +8,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import CorporateUsers from "./pages/CorporateUsers";
+import Notes from "./pages/Notes";
+import UserDetails from "./pages/UserDetails";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { AuthProvider } from "./context/AuthContext";
@@ -86,6 +88,8 @@ const App: React.FC = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/notes" element={<Notes />} />
+              <Route path="/users/:id" element={<UserDetails />} />
               <Route path="/corporate" element={<CorporateUsers />} />
             </Routes>
           </Box>

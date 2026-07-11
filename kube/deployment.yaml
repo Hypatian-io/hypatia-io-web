@@ -5,7 +5,7 @@ metadata:
   labels:
     app: hypatian-web
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: hypatian-web
@@ -22,11 +22,11 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - kubeworker2
+                      - kubeapi
       containers:
       - name: hypatian-react
         image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest  # Use the locally built image
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: Always
         ports:
         - containerPort: 80
       imagePullSecrets:

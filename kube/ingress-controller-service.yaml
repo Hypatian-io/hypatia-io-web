@@ -9,7 +9,7 @@ spec:
   selector:
     app.kubernetes.io/name: ingress-nginx
   type: LoadBalancer
-  externalTrafficPolicy: Local
+  externalTrafficPolicy: Cluster
   ports:
     - name: http
       port: 80
