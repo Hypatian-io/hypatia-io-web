@@ -64,9 +64,13 @@ This section describes the correct sequence to deploy the React + Vite frontend 
 
 ### Deployment Sequence
 
-#### 1. Setup IP Address Pools (MetalLB)
-Ensure MetalLB has the IP pools and L2 advertisement settings created:
+#### 1. Deploy and Configure MetalLB
+Deploy the native MetalLB operator and apply IP Address Pools with L2 Advertisements:
 ```bash
+# 1. Deploy MetalLB native manifest
+kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/main/config/manifests/metallb-native.yaml
+
+# 2. Configure address pool and L2 advertisements
 kubectl apply -f kube/metallb-config.yaml
 ```
 
