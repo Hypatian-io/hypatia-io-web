@@ -48,3 +48,61 @@ export default tseslint.config({
   },
 })
 ```
+
+---
+
+## ☸️ Homelab Kubernetes Deployment Guide
+
+This section describes the correct sequence to deploy the React + Vite frontend application onto your homelab Kubernetes cluster using **Traefik** for ingress and SSL termination.
+
+### Prerequisites
+* `kubectl` configured with cluster access.
+* `helm` (v3+) installed.
+* MetalLB running inside the cluster.
+
+---
+
+### Deployment Sequence
+
+#### 1. Setup IP Address Pools (MetalLB)
+Ensure MetalLB has the IP pools and L2 advertisement settings created:
+```bash
+kubectl apply -f kube/metallb-config.yaml
+```
+
+#### 2. Create TLS Secret
+Deploy your SSL TLS certificate secret to the `default` namespace so Traefik can secure incoming connections:
+```bash
+kubectl apply -f kube/cert-secret.yaml -n default
+```
+
+#### 3. Install Traefik Ingress Controller
+Add the official Traefik helm repository, update cache, and deploy the controller with our LoadBalancer configurations:
+```bash
+# Add Helm repo
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+
+# Install Traefik in dedicated namespace
+helm install traefik traefik/traefik -n traefik --create-namespace -f kube/traefik-values.yaml
+```
+*Note: Verify that the LoadBalancer IP is bound correctly by running `kubectl get svc -n traefik`.*
+
+#### 4. Deploy Frontend Workloads
+Deploy the frontend React app pod deployment and its backend ClusterIP service:
+```bash
+kubectl apply -f kube/deployment.yaml -n default
+kubectl apply -f kube/service.yaml -n default
+```
+
+#### 5. Configure Routing (Middlewares & Ingress)
+Apply the global SSL redirection middleware and bind Traefik ingress rules to route traffic from your domains:
+```bash
+# Create SSL Redirect Middleware
+kubectl apply -f kube/traefik-middlewares.yaml -n default
+
+# Create Ingress Resource
+kubectl apply -f kube/traefik-ingress.yaml -n default
+```
+Your application will now be accessible at `https://hypatian.io` and `https://www.hypatian.io` with automatic SSL termination.
+

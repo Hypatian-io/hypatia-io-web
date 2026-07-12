@@ -1,0 +1,13 @@
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: traefik
+
+service:
+  enabled: true
+  type: LoadBalancer
+  annotations:
+    metallb.universe.tf/address-pool: hypatian-ip-pool
+  spec:
+    loadBalancerIP: 192.168.2.242  # Production IP
+    externalTrafficPolicy: Cluster
