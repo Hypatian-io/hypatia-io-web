@@ -22,7 +22,7 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - kubeapi
+                      - kubeworker2
       containers:
       - name: hypatian-react
         image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest  # Use the locally built image

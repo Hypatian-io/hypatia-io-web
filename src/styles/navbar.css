@@ -1,7 +1,8 @@
 .navbar {
-  background: #f8f9fa !important;
+  background: var(--navbar-bg) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   padding: 10px 0;
+  transition: background-color 0.3s ease;
 }
 
 .nav-link {
@@ -9,13 +10,13 @@
   font-weight: 600;
   font-family: "Poppins", sans-serif;
   text-transform: none;
-  color: #212529; /* Darker text for contrast */
+  color: var(--nav-link-color);
   transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out;
   padding: 8px 16px;
   border-radius: 5px;
 }
 
 .nav-link:hover {
-  color: #0056b3; /* Deep blue on hover */
-  background-color: rgba(0, 86, 179, 0.1); /* Subtle background change */
+  color: var(--nav-link-hover-color);
+  background-color: var(--nav-link-hover-bg);
 }

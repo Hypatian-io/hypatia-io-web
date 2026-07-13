@@ -1,27 +1,47 @@
+:root {
+  font-family: Poppins, system-ui, sans-serif;
+  --bg-color: #f8f9fa;
+  --text-color: #173458;
+  --card-bg: #ffffff;
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #e3eaf3 100%);
+  --hero-text: #173458;
+  --footer-bg: #ffffff;
+  --footer-border: #dddddd;
+  --nav-link-color: #173458;
+  --navbar-bg: #ffffff;
+  --nav-link-hover-color: #0b3e70;
+  --nav-link-hover-bg: rgba(11, 62, 112, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #061325;
+    --text-color: #ffffff;
+    --card-bg: #0e2238;
+    --hero-bg: linear-gradient(135deg, #082a4f 0%, #061325 100%);
+    --hero-text: #ffffff;
+    --footer-bg: #082a4f;
+    --footer-border: #162c45;
+    --nav-link-color: #94d1ee;
+    --navbar-bg: #082a4f;
+    --nav-link-hover-color: #ffffff;
+    --nav-link-hover-bg: rgba(148, 209, 238, 0.15);
+  }
+}
+
 body {
   margin: 0;
-  min-width: 100vw; /* Ensure full width usage */
+  min-width: 100vw;
   min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 #root {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* Ensure everything centers correctly */
+  justify-content: center;
   width: 100%;
   height: 100%;
-}
-
-:root {
-  font-family: Poppins, system-ui, sans-serif;
-  background-color: #ffffff;
-  color: #213547;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    background-color: #ffffff;
-    color: #213547;
-  }
 }
