@@ -135,7 +135,7 @@ def create_mime_message():
             margin: 20px 0;
           }
           .qr-image {
-            max-width: 200px;
+            max-width: 280px;
             height: auto;
             border: 1px solid #e3eaf3;
             padding: 10px;
