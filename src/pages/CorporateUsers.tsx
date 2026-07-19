@@ -40,6 +40,9 @@ const CorporateUsers: React.FC = () => {
   const { user } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
   const [payments, setPayments] = useState<PaymentData[]>([]);
+  const [invites, setInvites] = useState<{ id: number, email: string, token: string, expires_at: string, used: boolean, created_at: string }[]>([]);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [sendingInvite, setSendingInvite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [alertInfo, setAlertInfo] = useState<{ severity: 'success' | 'error' | 'info' | 'warning', message: string } | null>(null);
@@ -100,6 +103,13 @@ const CorporateUsers: React.FC = () => {
       if (paymentsRes.ok) {
         const paymentsData = await paymentsRes.json();
         setPayments(paymentsData);
+      }
+
+      // Fetch Invites
+      const invitesRes = await fetch('/api/admin/invites');
+      if (invitesRes.ok) {
+        const invitesData = await invitesRes.json();
+        setInvites(invitesData);
       }
     } catch (err) {
       setError('An error occurred while fetching data');
@@ -284,6 +294,39 @@ const CorporateUsers: React.FC = () => {
       setAlertInfo({ severity: 'error', message: 'An error occurred while triggering reminders.' });
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleSendInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail) return;
+    setSendingInvite(true);
+    try {
+      const response = await fetch('/api/admin/invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: inviteEmail })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setAlertInfo({ 
+          severity: 'success', 
+          message: `Invite generated! Link: ${data.invite_link} (Emailed to ${inviteEmail})` 
+        });
+        setInviteEmail('');
+        // Reload invites list
+        const invitesRes = await fetch('/api/admin/invites');
+        if (invitesRes.ok) {
+          setInvites(await invitesRes.json());
+        }
+      } else {
+        const data = await response.json();
+        setAlertInfo({ severity: 'error', message: data.error || 'Failed to send invite' });
+      }
+    } catch (err) {
+      setAlertInfo({ severity: 'error', message: 'An error occurred while generating invite' });
+    } finally {
+      setSendingInvite(false);
     }
   };
 
@@ -699,6 +742,99 @@ const CorporateUsers: React.FC = () => {
               </TableBody>
             </Table>
           </TableContainer>
+        </Paper>
+
+        {/* Tenant Invitations Portal */}
+        <Paper elevation={3} sx={{ p: 4, borderRadius: '15px' }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            Tenant Registration Invitations
+          </Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+            Generate registration links for new tenants and send them securely via AWS SES. New tenants must register using their matching email and invitation token.
+          </Typography>
+          
+          <Box component="form" onSubmit={handleSendInvite} sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 4 }}>
+            <TextField
+              required
+              id="inviteEmail"
+              label="Tenant Email Address"
+              type="inviteEmail"
+              placeholder="tenant@example.com"
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              sx={{ flexGrow: 1 }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              disabled={sendingInvite || !inviteEmail}
+              startIcon={sendingInvite && <CircularProgress size={16} color="inherit" />}
+              sx={{ height: '56px', textTransform: 'none', px: 4 }}
+            >
+              Send Invite
+            </Button>
+          </Box>
+
+          <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#667085' }}>
+            Invitation Log & Status
+          </Typography>
+          {invites.length > 0 ? (
+            <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+              <Table size="small">
+                <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
+                  <TableRow>
+                    <TableCell><strong>Email</strong></TableCell>
+                    <TableCell><strong>Invite Token</strong></TableCell>
+                    <TableCell><strong>Created At</strong></TableCell>
+                    <TableCell><strong>Expires At</strong></TableCell>
+                    <TableCell align="center"><strong>Status</strong></TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {invites.map((inv) => (
+                    <TableRow key={inv.id} hover>
+                      <TableCell>{inv.email}</TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', fontSize: '12px' }}>
+                        {inv.token.substring(0, 15)}...
+                        <Button 
+                          size="small" 
+                          variant="text" 
+                          onClick={() => {
+                            const link = `${window.location.origin}/register?token=${inv.token}`;
+                            navigator.clipboard.writeText(link);
+                            setAlertInfo({ severity: 'success', message: 'Invite link copied to clipboard!' });
+                          }}
+                          sx={{ ml: 1, textTransform: 'none', fontSize: '11px', p: 0 }}
+                        >
+                          Copy Link
+                        </Button>
+                      </TableCell>
+                      <TableCell>{inv.created_at}</TableCell>
+                      <TableCell>{inv.expires_at}</TableCell>
+                      <TableCell align="center">
+                        <span style={{ 
+                          color: 'white', 
+                          backgroundColor: inv.used ? '#2e7d32' : (new Date(inv.expires_at) < new Date() ? '#d32f2f' : '#0288d1'), 
+                          padding: '3px 8px', 
+                          borderRadius: '10px',
+                          fontSize: '11px',
+                          fontWeight: 'bold',
+                          display: 'inline-block'
+                        }}>
+                          {inv.used ? 'REGISTERED' : (new Date(inv.expires_at) < new Date() ? 'EXPIRED' : 'PENDING')}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          ) : (
+            <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
+              No invitations sent yet.
+            </Typography>
+          )}
         </Paper>
 
       </Box>

@@ -91,6 +91,14 @@ const Login: React.FC = () => {
             >
               Don't have an account? Sign Up
             </Button>
+            <Button
+              fullWidth
+              variant="text"
+              onClick={() => navigate('/forgot-password')}
+              sx={{ fontWeight: 600, mt: 0.5, textTransform: 'none' }}
+            >
+              Forgot Password?
+            </Button>
           </Box>
         </Paper>
       </Box>
