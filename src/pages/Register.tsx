@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, TextField, Button, Typography, Box, Paper, Alert, Stack, FormControl, InputLabel, Select, MenuItem, CircularProgress } from '@mui/material';
+import { Container, TextField, Button, Typography, Box, Paper, Alert, Stack, CircularProgress } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const Register: React.FC = () => {
@@ -17,7 +17,6 @@ const Register: React.FC = () => {
   
   const [image, setImage] = useState<File | null>(null);
   
-  const [properties, setProperties] = useState<string[]>([]);
   const [tokenValidating, setTokenValidating] = useState(true);
   const [tokenError, setTokenError] = useState<string | null>(null);
   
@@ -26,7 +25,7 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const validateTokenAndLoadData = async () => {
+    const validateToken = async () => {
       if (!token) {
         setTokenError('Registration is invite-only. A valid invite link from an administrator is required.');
         setTokenValidating(false);
@@ -34,18 +33,12 @@ const Register: React.FC = () => {
       }
 
       try {
-        // 1. Validate Invite Token
+        // Validate Invite Token
         const tokenRes = await fetch(`/api/invites/validate?token=${token}`);
         const tokenData = await tokenRes.json();
         if (tokenRes.ok && tokenData.valid) {
           setEmail(tokenData.email);
-          
-          // 2. Load Properties list
-          const propsRes = await fetch('/api/properties');
-          if (propsRes.ok) {
-            const propsData = await propsRes.json();
-            setProperties(propsData);
-          }
+          setPropertyAddress(tokenData.property_address || 'Unassigned Property');
         } else {
           setTokenError(tokenData.error || 'The invitation link is invalid, expired, or has already been used.');
         }
@@ -56,7 +49,7 @@ const Register: React.FC = () => {
       }
     };
 
-    validateTokenAndLoadData();
+    validateToken();
   }, [token]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,7 +76,6 @@ const Register: React.FC = () => {
     formData.append('last_name', lastName);
     formData.append('phone_number', phoneNumber);
     formData.append('dob', dob);
-    formData.append('property_address', propertyAddress);
     formData.append('token', token);
     
     if (image) {
@@ -156,9 +148,7 @@ const Register: React.FC = () => {
               required
               fullWidth
               id="email"
-              label="Email Address (Prefilled from Invite)"
-              name="email"
-              type="email"
+              label="Email Address"
               disabled
               value={email}
             />
@@ -216,22 +206,16 @@ const Register: React.FC = () => {
               />
             </Stack>
 
-            <FormControl fullWidth required sx={{ mt: 2, mb: 1 }}>
-              <InputLabel id="property-address-label">Select Your Rental Property</InputLabel>
-              <Select
-                labelId="property-address-label"
-                id="propertyAddress"
-                value={propertyAddress}
-                label="Select Your Rental Property"
-                onChange={(e) => setPropertyAddress(e.target.value)}
-              >
-                {properties.map((addr) => (
-                  <MenuItem key={addr} value={addr}>
-                    {addr}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <TextField
+              margin="normal"
+              required
+              fullWidth
+              id="propertyAddress"
+              label="Assigned Property Address"
+              disabled
+              value={propertyAddress}
+              sx={{ mt: 2 }}
+            />
 
             <TextField
               margin="normal"

@@ -40,12 +40,16 @@ const CorporateUsers: React.FC = () => {
   const { user } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
   const [payments, setPayments] = useState<PaymentData[]>([]);
-  const [invites, setInvites] = useState<{ id: number, email: string, token: string, expires_at: string, used: boolean, created_at: string }[]>([]);
+  const [invites, setInvites] = useState<{ id: number, email: string, token: string, expires_at: string, used: boolean, created_at: string, property_address?: string }[]>([]);
   const [inviteEmail, setInviteEmail] = useState('');
   const [sendingInvite, setSendingInvite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [alertInfo, setAlertInfo] = useState<{ severity: 'success' | 'error' | 'info' | 'warning', message: string } | null>(null);
+  const [properties, setProperties] = useState<{ id: number, address: string }[]>([]);
+  const [newPropAddress, setNewPropAddress] = useState('');
+  const [addingProp, setAddingProp] = useState(false);
+  const [selectedPropId, setSelectedPropId] = useState<number | ''>('');
   
   // Action tracking
   const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
@@ -110,6 +114,13 @@ const CorporateUsers: React.FC = () => {
       if (invitesRes.ok) {
         const invitesData = await invitesRes.json();
         setInvites(invitesData);
+      }
+
+      // Fetch Properties
+      const propsRes = await fetch('/api/properties');
+      if (propsRes.ok) {
+        const propsData = await propsRes.json();
+        setProperties(propsData);
       }
     } catch (err) {
       setError('An error occurred while fetching data');
@@ -299,13 +310,16 @@ const CorporateUsers: React.FC = () => {
 
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteEmail) return;
+    if (!inviteEmail || !selectedPropId) {
+      setAlertInfo({ severity: 'warning', message: 'Please provide both email and property selection.' });
+      return;
+    }
     setSendingInvite(true);
     try {
       const response = await fetch('/api/admin/invites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: inviteEmail })
+        body: JSON.stringify({ email: inviteEmail, property_id: selectedPropId })
       });
       if (response.ok) {
         const data = await response.json();
@@ -314,6 +328,7 @@ const CorporateUsers: React.FC = () => {
           message: `Invite generated! Link: ${data.invite_link} (Emailed to ${inviteEmail})` 
         });
         setInviteEmail('');
+        setSelectedPropId('');
         // Reload invites list
         const invitesRes = await fetch('/api/admin/invites');
         if (invitesRes.ok) {
@@ -327,6 +342,59 @@ const CorporateUsers: React.FC = () => {
       setAlertInfo({ severity: 'error', message: 'An error occurred while generating invite' });
     } finally {
       setSendingInvite(false);
+    }
+  };
+
+  const handleAddProperty = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPropAddress.trim()) return;
+    setAddingProp(true);
+    try {
+      const response = await fetch('/api/admin/properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: newPropAddress })
+      });
+      if (response.ok) {
+        setAlertInfo({ severity: 'success', message: 'Property added successfully!' });
+        setNewPropAddress('');
+        // Reload properties
+        const propsRes = await fetch('/api/properties');
+        if (propsRes.ok) {
+          setProperties(await propsRes.json());
+        }
+      } else {
+        const data = await response.json();
+        setAlertInfo({ severity: 'error', message: data.error || 'Failed to add property' });
+      }
+    } catch (err) {
+      setAlertInfo({ severity: 'error', message: 'An error occurred while adding property' });
+    } finally {
+      setAddingProp(false);
+    }
+  };
+
+  const handleDeleteProperty = async (propId: number) => {
+    setActionLoading(propId);
+    try {
+      const response = await fetch(`/api/admin/properties/${propId}`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        setAlertInfo({ severity: 'success', message: 'Property deleted successfully!' });
+        // Reload properties
+        const propsRes = await fetch('/api/properties');
+        if (propsRes.ok) {
+          setProperties(await propsRes.json());
+        }
+      } else {
+        const data = await response.json();
+        setAlertInfo({ severity: 'error', message: data.error || 'Failed to delete property' });
+      }
+    } catch (err) {
+      setAlertInfo({ severity: 'error', message: 'An error occurred while deleting property' });
+    } finally {
+      setActionLoading(null);
     }
   };
 
@@ -753,22 +821,38 @@ const CorporateUsers: React.FC = () => {
             Generate registration links for new tenants and send them securely via AWS SES. New tenants must register using their matching email and invitation token.
           </Typography>
           
-          <Box component="form" onSubmit={handleSendInvite} sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 4 }}>
+          <Box component="form" onSubmit={handleSendInvite} sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', mb: 4 }}>
             <TextField
               required
               id="inviteEmail"
               label="Tenant Email Address"
-              type="inviteEmail"
+              type="email"
               placeholder="tenant@example.com"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              sx={{ flexGrow: 1 }}
+              sx={{ flex: '1 1 300px' }}
             />
+            <FormControl required sx={{ flex: '1 1 250px' }}>
+              <InputLabel id="invite-property-label">Assign Rental Property</InputLabel>
+              <Select
+                labelId="invite-property-label"
+                id="inviteProperty"
+                value={selectedPropId}
+                label="Assign Rental Property"
+                onChange={(e) => setSelectedPropId(e.target.value as number)}
+              >
+                {properties.map((p) => (
+                  <MenuItem key={p.id} value={p.id}>
+                    {p.address} (ID: {p.id})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
             <Button
               type="submit"
               variant="contained"
               color="primary"
-              disabled={sendingInvite || !inviteEmail}
+              disabled={sendingInvite || !inviteEmail || !selectedPropId}
               startIcon={sendingInvite && <CircularProgress size={16} color="inherit" />}
               sx={{ height: '56px', textTransform: 'none', px: 4 }}
             >
@@ -785,6 +869,7 @@ const CorporateUsers: React.FC = () => {
                 <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
                   <TableRow>
                     <TableCell><strong>Email</strong></TableCell>
+                    <TableCell><strong>Property</strong></TableCell>
                     <TableCell><strong>Invite Token</strong></TableCell>
                     <TableCell><strong>Created At</strong></TableCell>
                     <TableCell><strong>Expires At</strong></TableCell>
@@ -795,6 +880,7 @@ const CorporateUsers: React.FC = () => {
                   {invites.map((inv) => (
                     <TableRow key={inv.id} hover>
                       <TableCell>{inv.email}</TableCell>
+                      <TableCell>{inv.property_address || 'N/A'}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '12px' }}>
                         {inv.token.substring(0, 15)}...
                         <Button 
@@ -833,6 +919,83 @@ const CorporateUsers: React.FC = () => {
           ) : (
             <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
               No invitations sent yet.
+            </Typography>
+          )}
+        </Paper>
+
+        {/* Properties Management Portal */}
+        <Paper elevation={3} sx={{ p: 4, borderRadius: '15px', mt: 4 }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            Properties Management
+          </Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+            Add, view, and delete rental properties managed under this landlord account. Note that properties with active tenant assignments cannot be deleted.
+          </Typography>
+
+          <Box component="form" onSubmit={handleAddProperty} sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 4 }}>
+            <TextField
+              required
+              id="newPropAddress"
+              label="New Property Address"
+              placeholder="e.g. 101 California St, San Francisco, CA"
+              value={newPropAddress}
+              onChange={(e) => setNewPropAddress(e.target.value)}
+              sx={{ flexGrow: 1 }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              color="success"
+              disabled={addingProp || !newPropAddress.trim()}
+              startIcon={addingProp && <CircularProgress size={16} color="inherit" />}
+              sx={{ height: '56px', textTransform: 'none', px: 4 }}
+            >
+              Add Property
+            </Button>
+          </Box>
+
+          <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#667085' }}>
+            Properties Directory
+          </Typography>
+          {properties.length > 0 ? (
+            <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+              <Table size="small">
+                <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
+                  <TableRow>
+                    <TableCell><strong>ID</strong></TableCell>
+                    <TableCell><strong>Property Address</strong></TableCell>
+                    <TableCell align="center"><strong>Actions</strong></TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {properties.map((prop) => (
+                    <TableRow key={prop.id} hover>
+                      <TableCell>{prop.id}</TableCell>
+                      <TableCell>{prop.address}</TableCell>
+                      <TableCell align="center">
+                        <Button
+                          variant="outlined"
+                          color="error"
+                          size="small"
+                          disabled={actionLoading === prop.id}
+                          onClick={() => {
+                            if (window.confirm(`Are you sure you want to delete ${prop.address}?`)) {
+                              handleDeleteProperty(prop.id);
+                            }
+                          }}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          Delete
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          ) : (
+            <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
+              No properties registered in directory.
             </Typography>
           )}
         </Paper>
