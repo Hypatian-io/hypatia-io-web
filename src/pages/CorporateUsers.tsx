@@ -323,7 +323,7 @@ const CorporateUsers: React.FC = () => {
           </Typography>
           <TableContainer sx={{ mt: 2 }}>
             <Table size="small">
-              <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+              <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
                 <TableRow>
                   <TableCell><strong>Tenant / Email</strong></TableCell>
                   <TableCell><strong>Property Address</strong></TableCell>
@@ -579,7 +579,7 @@ const CorporateUsers: React.FC = () => {
           </Typography>
           <TableContainer sx={{ mt: 2 }}>
             <Table>
-              <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+              <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
                 <TableRow>
                   <TableCell><strong>ID</strong></TableCell>
                   <TableCell><strong>Tenant</strong></TableCell>

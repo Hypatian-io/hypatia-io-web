@@ -63,8 +63,6 @@ const Navbar: React.FC = () => {
             {user?.role === 'corporate_user' && (
               <Button id="nav-btn-corporate" component={RouterLink} to="/corporate" className="nav-link" sx={{ fontWeight: 600 }}>Manage Users</Button>
             )}
-            <Button id="nav-btn-notes" component={RouterLink} to="/notes" className="nav-link" sx={{ fontWeight: 600 }}>My Notes</Button>
-            <Button id="nav-btn-user-details" component={RouterLink} to={`/users/${user?.id || 0}`} className="nav-link" sx={{ fontWeight: 600 }}>User Details</Button>
             <Button id="nav-btn-profile" component={RouterLink} to="/profile" className="nav-link" sx={{ fontWeight: 600 }}>Profile ({user?.username})</Button>
             <Button id="nav-btn-logout" onClick={handleLogout} variant="outlined" color="primary" sx={{ fontWeight: 600, ml: 1, textTransform: "none" }}>Logout</Button>
           </>

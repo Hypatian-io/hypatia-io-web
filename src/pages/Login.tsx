@@ -27,7 +27,11 @@ const Login: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         login({ username: data.session_user, role: data.role });
-        navigate('/profile');
+        if (data.role === 'corporate_user') {
+          navigate('/corporate');
+        } else {
+          navigate('/profile');
+        }
       } else {
         const data = await response.json();
         setError(data.error || 'Login failed');

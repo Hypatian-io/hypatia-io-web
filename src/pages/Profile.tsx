@@ -230,8 +230,8 @@ const Profile: React.FC = () => {
                 <strong>Email:</strong> {profile.email}
               </Typography>
               
-              {/* Dynamic Property Details */}
-              {rental && rental.property_address && (
+              {/* Dynamic Property Details (Only for non-admins) */}
+              {profile.role !== 'corporate_user' && rental && rental.property_address && (
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                   <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <HomeWorkIcon color="primary" fontSize="small" />
@@ -259,268 +259,272 @@ const Profile: React.FC = () => {
           </Grid>
         </Paper>
 
-        {/* Lease Agreement */}
-        {rental && (
-          <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
-            <Typography variant="h5" fontWeight={700} gutterBottom>
-              Lease Agreement
-            </Typography>
-            <Divider sx={{ my: 2 }} />
-            {rental.rental_contract_url ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2 }}>
-                <DescriptionIcon color="primary" sx={{ fontSize: 40 }} />
+        {profile.role !== 'corporate_user' && (
+          <>
+            {/* Lease Agreement */}
+            {rental && (
+              <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
+                <Typography variant="h5" fontWeight={700} gutterBottom>
+                  Lease Agreement
+                </Typography>
+                <Divider sx={{ my: 2 }} />
+                {rental.rental_contract_url ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2 }}>
+                    <DescriptionIcon color="primary" sx={{ fontSize: 40 }} />
+                    <Box>
+                      <Typography variant="body1" fontWeight={500}>
+                        Active Rental Lease Agreement (PDF)
+                      </Typography>
+                      <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
+                        Legally signed lease contract.
+                      </Typography>
+                      <Button 
+                        variant="contained" 
+                        color="primary"
+                        href={`/api${rental.rental_contract_url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{ textTransform: 'none' }}
+                      >
+                        Download Agreement
+                      </Button>
+                    </Box>
+                  </Box>
+                ) : (
+                  <Alert severity="info" sx={{ mt: 2 }}>
+                    No active rental contract PDF has been uploaded by the admin yet.
+                  </Alert>
+                )}
+              </Paper>
+            )}
+
+            {/* Payments Ledger Section */}
+            <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
+              <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+                Rental Payments Ledger
+              </Typography>
+              <Divider sx={{ my: 2 }} />
+
+              {/* Upcoming Payments */}
+              <Box sx={{ mt: 3, mb: 5 }}>
+                <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#173458' }}>
+                  Upcoming Payments
+                </Typography>
+                {upcomingPayments.length > 0 ? (
+                  <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+                    <Table>
+                      <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
+                        <TableRow>
+                          <TableCell><strong>Due Date</strong></TableCell>
+                          <TableCell><strong>Amount</strong></TableCell>
+                          <TableCell><strong>Status</strong></TableCell>
+                          <TableCell align="center"><strong>Receipt Action</strong></TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {upcomingPayments.map((p) => (
+                          <TableRow key={p.id}>
+                            <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                            <TableCell>${p.amount.toFixed(2)}</TableCell>
+                            <TableCell>
+                              <Chip label={getStatusLabel(p.status)} color={getStatusChipColor(p.status)} size="small" />
+                            </TableCell>
+                            <TableCell align="center">
+                              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
+                                {p.receipt_image_url && (
+                                  <IconButton 
+                                    color="primary" 
+                                    href={`/api${p.receipt_image_url}`} 
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="View Uploaded Receipt"
+                                  >
+                                    <ReceiptIcon />
+                                  </IconButton>
+                                )}
+                                <Button
+                                  component="label"
+                                  variant="outlined"
+                                  size="small"
+                                  startIcon={uploadingPaymentId === p.id ? <CircularProgress size={16} /> : <CloudUploadIcon />}
+                                  disabled={uploadingPaymentId === p.id}
+                                  sx={{ textTransform: 'none' }}
+                                >
+                                  {p.receipt_image_url ? 'Re-upload' : 'Upload Receipt'}
+                                  <input
+                                    type="file"
+                                    accept="image/*,.pdf"
+                                    hidden
+                                    onChange={(e) => handleReceiptUpload(p.id, e)}
+                                  />
+                                </Button>
+                              </Box>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                ) : (
+                  <Alert severity="success" icon={<CheckCircleIcon />} sx={{ mt: 2 }}>
+                    All clear! No upcoming rent payments are due.
+                  </Alert>
+                )}
+              </Box>
+
+              {/* Payment History */}
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#667085' }}>
+                  Payment History
+                </Typography>
+                {pastPayments.length > 0 ? (
+                  <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+                    <Table>
+                      <TableHead sx={{ backgroundColor: '#173458', '& .MuiTableCell-head': { color: '#ffffff', fontWeight: 'bold' } }}>
+                        <TableRow>
+                          <TableCell><strong>Due Date</strong></TableCell>
+                          <TableCell><strong>Amount</strong></TableCell>
+                          <TableCell><strong>Date Paid</strong></TableCell>
+                          <TableCell align="center"><strong>Receipt Receipt</strong></TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {pastPayments.map((p) => (
+                          <TableRow key={p.id} hover>
+                            <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                            <TableCell>${p.amount.toFixed(2)}</TableCell>
+                            <TableCell>{p.paid_at ? new Date(p.paid_at).toLocaleString() : 'N/A'}</TableCell>
+                            <TableCell align="center">
+                              {p.receipt_image_url ? (
+                                <Button 
+                                  variant="text" 
+                                  size="small" 
+                                  href={`/api${p.receipt_image_url}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  startIcon={<ReceiptIcon />}
+                                  sx={{ textTransform: 'none' }}
+                                >
+                                  View Receipt
+                                </Button>
+                              ) : (
+                                <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic' }}>
+                                  Direct Pay / Checked
+                                </Typography>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                ) : (
+                  <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
+                    No past transactions recorded.
+                  </Typography>
+                )}
+              </Box>
+            </Paper>
+
+            {/* Notifications & Reminders Control */}
+            <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
+              <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+                Reminders & Notifications
+              </Typography>
+              <Divider sx={{ my: 2 }} />
+              
+              <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <Box>
-                  <Typography variant="body1" fontWeight={500}>
-                    Active Rental Lease Agreement (PDF)
+                  <Typography variant="h6" fontWeight={600} gutterBottom>
+                    Upcoming Payment Reminders
                   </Typography>
-                  <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
-                    Legally signed lease contract.
+                  <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
+                    Configure how you want to be alerted about upcoming rent payment deadlines.
                   </Typography>
-                  <Button 
-                    variant="contained" 
-                    color="primary"
-                    href={`/api${rental.rental_contract_url}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={{ textTransform: 'none' }}
+                </Box>
+
+                <Grid container spacing={3}>
+                  <Grid item xs={12} sm={6}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={emailEnabled}
+                          onChange={(e) => setEmailEnabled(e.target.checked)}
+                          color="primary"
+                        />
+                      }
+                      label="Email Notifications (SES template with Zelle details)"
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={smsEnabled}
+                          onChange={(e) => setSmsEnabled(e.target.checked)}
+                          color="primary"
+                        />
+                      }
+                      label="SMS Notifications (AWS SNS text alerts)"
+                    />
+                  </Grid>
+                </Grid>
+
+                <TextField
+                  label="Phone Number (SMS recipient)"
+                  variant="outlined"
+                  fullWidth
+                  disabled={!smsEnabled}
+                  placeholder="+1234567890 (include country code)"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  helperText="Required for SMS notifications. Format: +[country_code][number]"
+                  sx={{ mt: 1 }}
+                />
+
+                {/* Dynamic reminder day input */}
+                <FormControl fullWidth sx={{ mt: 2 }}>
+                  <InputLabel id="reminder-day-label">Monthly Reminder Day</InputLabel>
+                  <Select
+                    labelId="reminder-day-label"
+                    id="reminder-day-select"
+                    value={reminderDay}
+                    label="Monthly Reminder Day"
+                    onChange={(e) => setReminderDay(e.target.value as number)}
                   >
-                    Download Agreement
+                    {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                      <MenuItem key={day} value={day}>
+                        Day {day} {day === 28 ? "(Default: safe for February)" : ""} {day === 30 || day === 31 ? "(Last days of month)" : ""}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <Typography variant="caption" color="textSecondary" sx={{ mt: 1, ml: 1.5 }}>
+                    Select which day of the month you would like to receive notifications before the rent is due. We recommend day 28 to safely account for February.
+                  </Typography>
+                </FormControl>
+
+                {prefsSuccess && (
+                  <Alert severity="success" onClose={() => setPrefsSuccess(false)}>
+                    Notification preferences saved successfully.
+                  </Alert>
+                )}
+
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleSavePreferences}
+                    disabled={savingPrefs || (smsEnabled && !phoneNumber.trim())}
+                    startIcon={savingPrefs && <CircularProgress size={16} color="inherit" />}
+                    sx={{ textTransform: 'none', px: 4 }}
+                  >
+                    Save Preferences
                   </Button>
                 </Box>
               </Box>
-            ) : (
-              <Alert severity="info" sx={{ mt: 2 }}>
-                No active rental contract PDF has been uploaded by the admin yet.
-              </Alert>
-            )}
-          </Paper>
+            </Paper>
+          </>
         )}
-
-        {/* Payments Ledger Section */}
-        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
-          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
-            Rental Payments Ledger
-          </Typography>
-          <Divider sx={{ my: 2 }} />
-
-          {/* Upcoming Payments */}
-          <Box sx={{ mt: 3, mb: 5 }}>
-            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#173458' }}>
-              Upcoming Payments
-            </Typography>
-            {upcomingPayments.length > 0 ? (
-              <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
-                <Table>
-                  <TableHead sx={{ backgroundColor: '#f9fafb' }}>
-                    <TableRow>
-                      <TableCell><strong>Due Date</strong></TableCell>
-                      <TableCell><strong>Amount</strong></TableCell>
-                      <TableCell><strong>Status</strong></TableCell>
-                      <TableCell align="center"><strong>Receipt Action</strong></TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {upcomingPayments.map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
-                        <TableCell>${p.amount.toFixed(2)}</TableCell>
-                        <TableCell>
-                          <Chip label={getStatusLabel(p.status)} color={getStatusChipColor(p.status)} size="small" />
-                        </TableCell>
-                        <TableCell align="center">
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
-                            {p.receipt_image_url && (
-                              <IconButton 
-                                color="primary" 
-                                href={`/api${p.receipt_image_url}`} 
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="View Uploaded Receipt"
-                              >
-                                <ReceiptIcon />
-                              </IconButton>
-                            )}
-                            <Button
-                              component="label"
-                              variant="outlined"
-                              size="small"
-                              startIcon={uploadingPaymentId === p.id ? <CircularProgress size={16} /> : <CloudUploadIcon />}
-                              disabled={uploadingPaymentId === p.id}
-                              sx={{ textTransform: 'none' }}
-                            >
-                              {p.receipt_image_url ? 'Re-upload' : 'Upload Receipt'}
-                              <input
-                                type="file"
-                                accept="image/*,.pdf"
-                                hidden
-                                onChange={(e) => handleReceiptUpload(p.id, e)}
-                              />
-                            </Button>
-                          </Box>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <Alert severity="success" icon={<CheckCircleIcon />} sx={{ mt: 2 }}>
-                All clear! No upcoming rent payments are due.
-              </Alert>
-            )}
-          </Box>
-
-          {/* Payment History */}
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#667085' }}>
-              Payment History
-            </Typography>
-            {pastPayments.length > 0 ? (
-              <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
-                <Table>
-                  <TableHead sx={{ backgroundColor: '#f9fafb' }}>
-                    <TableRow>
-                      <TableCell><strong>Due Date</strong></TableCell>
-                      <TableCell><strong>Amount</strong></TableCell>
-                      <TableCell><strong>Date Paid</strong></TableCell>
-                      <TableCell align="center"><strong>Receipt Receipt</strong></TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {pastPayments.map((p) => (
-                      <TableRow key={p.id} hover>
-                        <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
-                        <TableCell>${p.amount.toFixed(2)}</TableCell>
-                        <TableCell>{p.paid_at ? new Date(p.paid_at).toLocaleString() : 'N/A'}</TableCell>
-                        <TableCell align="center">
-                          {p.receipt_image_url ? (
-                            <Button 
-                              variant="text" 
-                              size="small" 
-                              href={`/api${p.receipt_image_url}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              startIcon={<ReceiptIcon />}
-                              sx={{ textTransform: 'none' }}
-                            >
-                              View Receipt
-                            </Button>
-                          ) : (
-                            <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic' }}>
-                              Direct Pay / Checked
-                            </Typography>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
-                No past transactions recorded.
-              </Typography>
-            )}
-          </Box>
-        </Paper>
-
-        {/* Notifications & Reminders Control */}
-        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
-          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
-            Reminders & Notifications
-          </Typography>
-          <Divider sx={{ my: 2 }} />
-          
-          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <Box>
-              <Typography variant="h6" fontWeight={600} gutterBottom>
-                Upcoming Payment Reminders
-              </Typography>
-              <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                Configure how you want to be alerted about upcoming rent payment deadlines.
-              </Typography>
-            </Box>
-
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={emailEnabled}
-                      onChange={(e) => setEmailEnabled(e.target.checked)}
-                      color="primary"
-                    />
-                  }
-                  label="Email Notifications (SES template with Zelle details)"
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={smsEnabled}
-                      onChange={(e) => setSmsEnabled(e.target.checked)}
-                      color="primary"
-                    />
-                  }
-                  label="SMS Notifications (AWS SNS text alerts)"
-                />
-              </Grid>
-            </Grid>
-
-            <TextField
-              label="Phone Number (SMS recipient)"
-              variant="outlined"
-              fullWidth
-              disabled={!smsEnabled}
-              placeholder="+1234567890 (include country code)"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              helperText="Required for SMS notifications. Format: +[country_code][number]"
-              sx={{ mt: 1 }}
-            />
-
-            {/* Dynamic reminder day input */}
-            <FormControl fullWidth sx={{ mt: 2 }}>
-              <InputLabel id="reminder-day-label">Monthly Reminder Day</InputLabel>
-              <Select
-                labelId="reminder-day-label"
-                id="reminder-day-select"
-                value={reminderDay}
-                label="Monthly Reminder Day"
-                onChange={(e) => setReminderDay(e.target.value as number)}
-              >
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                  <MenuItem key={day} value={day}>
-                    Day {day} {day === 28 ? "(Default: safe for February)" : ""} {day === 30 || day === 31 ? "(Last days of month)" : ""}
-                  </MenuItem>
-                ))}
-              </Select>
-              <Typography variant="caption" color="textSecondary" sx={{ mt: 1, ml: 1.5 }}>
-                Select which day of the month you would like to receive notifications before the rent is due. We recommend day 28 to safely account for February.
-              </Typography>
-            </FormControl>
-
-            {prefsSuccess && (
-              <Alert severity="success" onClose={() => setPrefsSuccess(false)}>
-                Notification preferences saved successfully.
-              </Alert>
-            )}
-
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSavePreferences}
-                disabled={savingPrefs || (smsEnabled && !phoneNumber.trim())}
-                startIcon={savingPrefs && <CircularProgress size={16} color="inherit" />}
-                sx={{ textTransform: 'none', px: 4 }}
-              >
-                Save Preferences
-              </Button>
-            </Box>
-          </Box>
-        </Paper>
 
       </Box>
     </Container>
