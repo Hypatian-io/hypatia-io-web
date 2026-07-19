@@ -151,6 +151,26 @@ const CorporateUsers: React.FC = () => {
     }
   };
 
+  const handleTriggerTestNotification = async (userId: number) => {
+    setActionLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/test-notification`, {
+        method: 'POST'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const results = data.results;
+        alert(`Test reminders sent!\nEmail Status: ${results.email}\nSMS Status: ${results.sms}`);
+      } else {
+        alert('Failed to send test notification');
+      }
+    } catch (err) {
+      console.error('Error sending test notification', err);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleContractUpload = async (userId: number, event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -314,7 +334,7 @@ const CorporateUsers: React.FC = () => {
                   <TableCell><strong>Phone Number</strong></TableCell>
                   <TableCell><strong>Day</strong></TableCell>
                   <TableCell align="center"><strong>Contract</strong></TableCell>
-                  <TableCell align="center"><strong>Action</strong></TableCell>
+                  <TableCell align="center"><strong>Actions</strong></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -448,19 +468,32 @@ const CorporateUsers: React.FC = () => {
                       </Box>
                     </TableCell>
 
-                    {/* Save Button */}
+                    {/* Actions Column */}
                     <TableCell align="center">
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        size="small"
-                        onClick={() => handleSaveNotifications(u.id, u.rent_notifications_enabled, u.sms_notifications_enabled)}
-                        disabled={actionLoading === u.id || (u.sms_notifications_enabled && !(phoneState[u.id] || '').trim())}
-                        startIcon={<SaveIcon />}
-                        sx={{ textTransform: 'none' }}
-                      >
-                        Save
-                      </Button>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                        <Button
+                          variant="contained"
+                          color="primary"
+                          size="small"
+                          onClick={() => handleSaveNotifications(u.id, u.rent_notifications_enabled, u.sms_notifications_enabled)}
+                          disabled={actionLoading === u.id || (u.sms_notifications_enabled && !(phoneState[u.id] || '').trim())}
+                          startIcon={<SaveIcon />}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          Save
+                        </Button>
+                        <Button
+                          variant="outlined"
+                          color="secondary"
+                          size="small"
+                          onClick={() => handleTriggerTestNotification(u.id)}
+                          disabled={actionLoading === u.id}
+                          startIcon={<NotificationsActiveIcon />}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          Test
+                        </Button>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -489,7 +522,6 @@ const CorporateUsers: React.FC = () => {
                       value={selectedUserId}
                       onChange={(e) => {
                         setSelectedUserId(e.target.value);
-                        // Pre-fill amount based on selected user's rent_amount setting
                         const selectedUser = users.find(u => u.id === parseInt(e.target.value));
                         if (selectedUser && selectedUser.rent_amount) {
                           setPaymentAmount(selectedUser.rent_amount.toString());
