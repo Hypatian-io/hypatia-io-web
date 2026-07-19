@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Alert, CircularProgress, Switch, Button, IconButton, TextField, Grid, Card, CardContent, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import { Container, Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Alert, CircularProgress, Switch, Button, IconButton, TextField, Grid, Card, CardContent, FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DownloadIcon from '@mui/icons-material/Download';
 import CheckIcon from '@mui/icons-material/Check';
@@ -9,6 +9,7 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import SaveIcon from '@mui/icons-material/Save';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { logEvent } from '../utils/logger';
 
 interface UserData {
   id: number;
@@ -51,6 +52,12 @@ const CorporateUsers: React.FC = () => {
   const [newPropAddress, setNewPropAddress] = useState('');
   const [addingProp, setAddingProp] = useState(false);
   const [selectedPropId, setSelectedPropId] = useState<number | ''>('');
+  
+  // Global Dialog Modal states
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogTitle, setDialogTitle] = useState('');
+  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogSeverity, setDialogSeverity] = useState<'success' | 'error' | 'info'>('info');
   
   // Action tracking
   const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
@@ -162,14 +169,28 @@ const CorporateUsers: React.FC = () => {
         })
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: 'Tenant settings saved successfully.' });
+        setDialogTitle('Success');
+        setDialogMessage('Tenant preferences and property updates have been saved successfully.');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Saved notifications for tenant ID: ${userId}`);
         loadData();
       } else {
-        setAlertInfo({ severity: 'error', message: 'Failed to update tenant settings.' });
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to update tenant settings.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to save notifications for tenant ID: ${userId}: ${errMsg}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving tenant details', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred while saving tenant details.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while saving tenant details.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception saving notifications for tenant ID: ${userId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -184,16 +205,28 @@ const CorporateUsers: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         const results = data.results;
-        setAlertInfo({ 
-          severity: 'success', 
-          message: `Test reminders sent! Email Status: ${results.email}, SMS Status: ${results.sms}` 
-        });
+        const msg = `Test reminders sent! Email Status: ${results.email}, SMS Status: ${results.sms}`;
+        setDialogTitle('Success');
+        setDialogMessage(msg);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Sent test notifications for user ID: ${userId} - Email: ${results.email}, SMS: ${results.sms}`);
       } else {
-        setAlertInfo({ severity: 'error', message: 'Failed to send test notification.' });
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to send test notification.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to send test notification for user ID: ${userId}: ${errMsg}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error sending test notification', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred while sending test notification.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while sending test notification.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception sending test notification for user ID: ${userId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -215,15 +248,28 @@ const CorporateUsers: React.FC = () => {
         body: formData
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: 'Contract PDF uploaded successfully.' });
+        setDialogTitle('Success');
+        setDialogMessage('Contract PDF uploaded successfully.');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Uploaded lease contract for user ID: ${userId}, filename: ${file.name}`);
         loadData();
       } else {
         const data = await response.json();
-        setAlertInfo({ severity: 'error', message: data.error || 'Failed to upload contract.' });
+        const errMsg = data.error || 'Failed to upload contract.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to upload contract for user ID: ${userId}: ${errMsg}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error uploading contract', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred during file upload.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred during file upload.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception uploading contract for user ID: ${userId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -232,7 +278,10 @@ const CorporateUsers: React.FC = () => {
   const handleCreatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUserId || !paymentAmount || !paymentDueDate) {
-      setAlertInfo({ severity: 'warning', message: 'Please fill out all billing details.' });
+      setDialogTitle('Warning');
+      setDialogMessage('Please fill out all billing details.');
+      setDialogSeverity('info');
+      setDialogOpen(true);
       return;
     }
     setLoading(true);
@@ -247,18 +296,31 @@ const CorporateUsers: React.FC = () => {
         })
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: 'Rental invoice scheduled successfully.' });
+        setDialogTitle('Success');
+        setDialogMessage('Rental invoice scheduled successfully.');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Created rental invoice for tenant ID: ${selectedUserId}, amount: ${paymentAmount}, due: ${paymentDueDate}`);
         setSelectedUserId('');
         setPaymentDueDate('');
         loadData();
       } else {
         const data = await response.json();
-        setAlertInfo({ severity: 'error', message: data.error || 'Failed to schedule payment.' });
+        const errMsg = data.error || 'Failed to schedule payment.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to create invoice for tenant ID: ${selectedUserId}: ${errMsg}`);
         setLoading(false);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error creating payment', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred while scheduling payment.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while scheduling payment.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception creating invoice for tenant ID: ${selectedUserId}`, { error: err.message });
       setLoading(false);
     }
   };
@@ -272,14 +334,28 @@ const CorporateUsers: React.FC = () => {
         body: JSON.stringify({ status })
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: `Payment status set to ${status}.` });
+        setDialogTitle('Success');
+        setDialogMessage(`Payment status updated to ${status}.`);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Verified payment ID: ${paymentId} as ${status}`);
         loadData();
       } else {
-        setAlertInfo({ severity: 'error', message: 'Failed to update verification status.' });
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to update verification status.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to verify payment ID: ${paymentId}: ${errMsg}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error verifying payment', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred while updating verification status.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while updating verification status.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception verifying payment ID: ${paymentId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -294,16 +370,28 @@ const CorporateUsers: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         const results = data.results;
-        setAlertInfo({ 
-          severity: 'success', 
-          message: `Reminders triggered! Email Status: ${results.email}, SMS Status: ${results.sms}` 
-        });
+        const msg = `Reminders triggered! Email Status: ${results.email}, SMS Status: ${results.sms}`;
+        setDialogTitle('Success');
+        setDialogMessage(msg);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Triggered billing reminder for payment ID: ${paymentId} - Email: ${results.email}, SMS: ${results.sms}`);
       } else {
-        setAlertInfo({ severity: 'error', message: 'Failed to dispatch reminders.' });
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to dispatch reminders.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to trigger billing reminder for payment ID: ${paymentId}: ${errMsg}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error triggering reminders', err);
-      setAlertInfo({ severity: 'error', message: 'An error occurred while triggering reminders.' });
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while triggering reminders.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception triggering billing reminder for payment ID: ${paymentId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -312,7 +400,10 @@ const CorporateUsers: React.FC = () => {
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteEmail || !selectedPropId) {
-      setAlertInfo({ severity: 'warning', message: 'Please provide both email and property selection.' });
+      setDialogTitle('Warning');
+      setDialogMessage('Please provide both email and property selection.');
+      setDialogSeverity('info');
+      setDialogOpen(true);
       return;
     }
     setSendingInvite(true);
@@ -323,11 +414,11 @@ const CorporateUsers: React.FC = () => {
         body: JSON.stringify({ email: inviteEmail, property_id: selectedPropId })
       });
       if (response.ok) {
-        const data = await response.json();
-        setAlertInfo({ 
-          severity: 'success', 
-          message: `Invite generated! Link: ${data.invite_link} (Emailed to ${inviteEmail})` 
-        });
+        setDialogTitle('Success');
+        setDialogMessage(`Invite generated and emailed to ${inviteEmail}!`);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Successfully sent invite to ${inviteEmail} for property ID: ${selectedPropId}`);
         setInviteEmail('');
         setSelectedPropId('');
         // Reload invites list
@@ -337,10 +428,19 @@ const CorporateUsers: React.FC = () => {
         }
       } else {
         const data = await response.json();
-        setAlertInfo({ severity: 'error', message: data.error || 'Failed to send invite' });
+        const errMsg = data.error || 'Failed to send invite.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to send invite to ${inviteEmail}: ${errMsg}`);
       }
-    } catch (err) {
-      setAlertInfo({ severity: 'error', message: 'An error occurred while generating invite' });
+    } catch (err: any) {
+      setDialogTitle('Error');
+      setDialogMessage('An error occurred while generating invite.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception sending invite to ${inviteEmail}`, { error: err.message });
     } finally {
       setSendingInvite(false);
     }
@@ -357,7 +457,12 @@ const CorporateUsers: React.FC = () => {
         body: JSON.stringify({ address: newPropAddress })
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: 'Property added successfully!' });
+        const data = await response.json();
+        setDialogTitle('Success');
+        setDialogMessage(`Property added successfully!\nStandardized Address: ${data.address}`);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Added property: ${data.address} (ID: ${data.id})`);
         setNewPropAddress('');
         // Reload properties
         const propsRes = await fetch('/api/properties');
@@ -366,10 +471,19 @@ const CorporateUsers: React.FC = () => {
         }
       } else {
         const data = await response.json();
-        setAlertInfo({ severity: 'error', message: data.error || 'Failed to add property' });
+        const errMsg = data.error || 'Failed to add property.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to add property "${newPropAddress}": ${errMsg}`);
       }
-    } catch (err) {
-      setAlertInfo({ severity: 'error', message: 'An error occurred while adding property' });
+    } catch (err: any) {
+      setDialogTitle('Error');
+      setDialogMessage('An error occurred while adding property.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception adding property "${newPropAddress}"`, { error: err.message });
     } finally {
       setAddingProp(false);
     }
@@ -382,7 +496,11 @@ const CorporateUsers: React.FC = () => {
         method: 'DELETE'
       });
       if (response.ok) {
-        setAlertInfo({ severity: 'success', message: 'Property deleted successfully!' });
+        setDialogTitle('Success');
+        setDialogMessage('Property deleted successfully!');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Deleted property ID: ${propId}`);
         // Reload properties
         const propsRes = await fetch('/api/properties');
         if (propsRes.ok) {
@@ -390,10 +508,19 @@ const CorporateUsers: React.FC = () => {
         }
       } else {
         const data = await response.json();
-        setAlertInfo({ severity: 'error', message: data.error || 'Failed to delete property' });
+        const errMsg = data.error || 'Failed to delete property.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to delete property ID: ${propId}: ${errMsg}`);
       }
-    } catch (err) {
-      setAlertInfo({ severity: 'error', message: 'An error occurred while deleting property' });
+    } catch (err: any) {
+      setDialogTitle('Error');
+      setDialogMessage('An error occurred while deleting property.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception deleting property ID: ${propId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -907,7 +1034,10 @@ const CorporateUsers: React.FC = () => {
                           onClick={() => {
                             const link = `${window.location.origin}/register?token=${inv.token}`;
                             navigator.clipboard.writeText(link);
-                            setAlertInfo({ severity: 'success', message: 'Invite link copied to clipboard!' });
+                            setDialogTitle('Success');
+                            setDialogMessage('Invite link copied to clipboard!');
+                            setDialogSeverity('success');
+                            setDialogOpen(true);
                           }}
                           sx={{ ml: 1, textTransform: 'none', fontSize: '11px', p: 0 }}
                         >
@@ -1019,6 +1149,21 @@ const CorporateUsers: React.FC = () => {
         </Paper>
 
       </Box>
+
+      {/* Global alert/error dialog modal */}
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
+        <DialogTitle sx={{ fontWeight: 700, color: dialogSeverity === 'error' ? '#d32f2f' : '#173458' }}>
+          {dialogTitle}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ whiteSpace: 'pre-line' }}>{dialogMessage}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDialogOpen(false)} variant="contained" autoFocus sx={{ textTransform: 'none' }}>
+            Dismiss
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 };
