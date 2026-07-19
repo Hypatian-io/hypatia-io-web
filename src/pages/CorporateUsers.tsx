@@ -42,6 +42,7 @@ const CorporateUsers: React.FC = () => {
   const [payments, setPayments] = useState<PaymentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [alertInfo, setAlertInfo] = useState<{ severity: 'success' | 'error' | 'info' | 'warning', message: string } | null>(null);
   
   // Action tracking
   const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
@@ -139,13 +140,14 @@ const CorporateUsers: React.FC = () => {
         })
       });
       if (response.ok) {
-        alert('Tenant settings saved successfully.');
+        setAlertInfo({ severity: 'success', message: 'Tenant settings saved successfully.' });
         loadData();
       } else {
-        alert('Failed to update tenant settings');
+        setAlertInfo({ severity: 'error', message: 'Failed to update tenant settings.' });
       }
     } catch (err) {
       console.error('Error saving tenant details', err);
+      setAlertInfo({ severity: 'error', message: 'An error occurred while saving tenant details.' });
     } finally {
       setActionLoading(null);
     }
@@ -160,12 +162,16 @@ const CorporateUsers: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         const results = data.results;
-        alert(`Test reminders sent!\nEmail Status: ${results.email}\nSMS Status: ${results.sms}`);
+        setAlertInfo({ 
+          severity: 'success', 
+          message: `Test reminders sent! Email Status: ${results.email}, SMS Status: ${results.sms}` 
+        });
       } else {
-        alert('Failed to send test notification');
+        setAlertInfo({ severity: 'error', message: 'Failed to send test notification.' });
       }
     } catch (err) {
       console.error('Error sending test notification', err);
+      setAlertInfo({ severity: 'error', message: 'An error occurred while sending test notification.' });
     } finally {
       setActionLoading(null);
     }
@@ -187,15 +193,15 @@ const CorporateUsers: React.FC = () => {
         body: formData
       });
       if (response.ok) {
-        alert('Contract PDF uploaded successfully.');
+        setAlertInfo({ severity: 'success', message: 'Contract PDF uploaded successfully.' });
         loadData();
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to upload contract');
+        setAlertInfo({ severity: 'error', message: data.error || 'Failed to upload contract.' });
       }
     } catch (err) {
       console.error('Error uploading contract', err);
-      alert('An error occurred during file upload');
+      setAlertInfo({ severity: 'error', message: 'An error occurred during file upload.' });
     } finally {
       setActionLoading(null);
     }
@@ -204,7 +210,7 @@ const CorporateUsers: React.FC = () => {
   const handleCreatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUserId || !paymentAmount || !paymentDueDate) {
-      alert('Please fill out all billing details');
+      setAlertInfo({ severity: 'warning', message: 'Please fill out all billing details.' });
       return;
     }
     setLoading(true);
@@ -219,17 +225,18 @@ const CorporateUsers: React.FC = () => {
         })
       });
       if (response.ok) {
-        alert('Rental invoice scheduled successfully.');
+        setAlertInfo({ severity: 'success', message: 'Rental invoice scheduled successfully.' });
         setSelectedUserId('');
         setPaymentDueDate('');
         loadData();
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to schedule payment');
+        setAlertInfo({ severity: 'error', message: data.error || 'Failed to schedule payment.' });
         setLoading(false);
       }
     } catch (err) {
       console.error('Error creating payment', err);
+      setAlertInfo({ severity: 'error', message: 'An error occurred while scheduling payment.' });
       setLoading(false);
     }
   };
@@ -243,13 +250,14 @@ const CorporateUsers: React.FC = () => {
         body: JSON.stringify({ status })
       });
       if (response.ok) {
-        alert(`Payment status set to ${status}`);
+        setAlertInfo({ severity: 'success', message: `Payment status set to ${status}.` });
         loadData();
       } else {
-        alert('Failed to update verification status');
+        setAlertInfo({ severity: 'error', message: 'Failed to update verification status.' });
       }
     } catch (err) {
       console.error('Error verifying payment', err);
+      setAlertInfo({ severity: 'error', message: 'An error occurred while updating verification status.' });
     } finally {
       setActionLoading(null);
     }
@@ -264,12 +272,16 @@ const CorporateUsers: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         const results = data.results;
-        alert(`Reminders triggered!\nEmail Status: ${results.email}\nSMS Status: ${results.sms}`);
+        setAlertInfo({ 
+          severity: 'success', 
+          message: `Reminders triggered! Email Status: ${results.email}, SMS Status: ${results.sms}` 
+        });
       } else {
-        alert('Failed to dispatch reminders');
+        setAlertInfo({ severity: 'error', message: 'Failed to dispatch reminders.' });
       }
     } catch (err) {
       console.error('Error triggering reminders', err);
+      setAlertInfo({ severity: 'error', message: 'An error occurred while triggering reminders.' });
     } finally {
       setActionLoading(null);
     }
@@ -306,6 +318,16 @@ const CorporateUsers: React.FC = () => {
     <Container maxWidth="lg" sx={{ mb: 8 }}>
       <Box sx={{ mt: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
         
+        {alertInfo && (
+          <Alert 
+            severity={alertInfo.severity} 
+            onClose={() => setAlertInfo(null)}
+            sx={{ mb: -3 }}
+          >
+            {alertInfo.message}
+          </Alert>
+        )}
+
         {/* Title */}
         <Box>
           <Typography variant="h4" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
