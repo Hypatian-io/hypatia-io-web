@@ -626,12 +626,21 @@ const CorporateUsers: React.FC = () => {
                         </Button>
                         <Button
                           variant="outlined"
-                          color="secondary"
                           size="small"
                           onClick={() => handleTriggerTestNotification(u.id)}
                           disabled={actionLoading === u.id}
                           startIcon={<NotificationsActiveIcon />}
-                          sx={{ textTransform: 'none' }}
+                          sx={{ 
+                            textTransform: 'none', 
+                            borderColor: '#173458', 
+                            color: '#173458', 
+                            fontWeight: 600,
+                            '&:hover': {
+                              borderColor: '#0288d1',
+                              backgroundColor: 'rgba(2, 136, 209, 0.04)',
+                              color: '#0288d1'
+                            }
+                          }}
                         >
                           Test
                         </Button>
