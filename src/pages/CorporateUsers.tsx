@@ -18,6 +18,10 @@ interface UserData {
   rent_notifications_enabled: boolean;
   sms_notifications_enabled: boolean;
   phone_number: string;
+  property_address: string;
+  rent_amount: number;
+  lease_expiry_date: string | null;
+  reminder_day_of_month: number;
   rental_contract_path: string | null;
 }
 
@@ -41,7 +45,13 @@ const CorporateUsers: React.FC = () => {
   
   // Action tracking
   const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
+  
+  // Local edit states for user grid
   const [phoneState, setPhoneState] = useState<{ [key: number]: string }>({});
+  const [addressState, setAddressState] = useState<{ [key: number]: string }>({});
+  const [rentState, setRentState] = useState<{ [key: number]: string }>({});
+  const [expiryState, setExpiryState] = useState<{ [key: number]: string }>({});
+  const [reminderDayState, setReminderDayState] = useState<{ [key: number]: number }>({});
   
   // Create payment form state
   const [selectedUserId, setSelectedUserId] = useState<string>('');
@@ -63,12 +73,26 @@ const CorporateUsers: React.FC = () => {
       const usersData = await usersRes.json();
       setUsers(usersData);
 
-      // Initialize phone numbers editing state
-      const initialPhones: { [key: number]: string } = {};
+      // Initialize editing states
+      const phones: { [key: number]: string } = {};
+      const addresses: { [key: number]: string } = {};
+      const rents: { [key: number]: string } = {};
+      const expiries: { [key: number]: string } = {};
+      const reminderDays: { [key: number]: number } = {};
+
       usersData.forEach((u: UserData) => {
-        initialPhones[u.id] = u.phone_number || '';
+        phones[u.id] = u.phone_number || '';
+        addresses[u.id] = u.property_address || '';
+        rents[u.id] = u.rent_amount ? u.rent_amount.toString() : '0';
+        expiries[u.id] = u.lease_expiry_date || '';
+        reminderDays[u.id] = u.reminder_day_of_month || 28;
       });
-      setPhoneState(initialPhones);
+
+      setPhoneState(phones);
+      setAddressState(addresses);
+      setRentState(rents);
+      setExpiryState(expiries);
+      setReminderDayState(reminderDays);
 
       // Fetch Payments
       const paymentsRes = await fetch('/api/admin/rental/payments');
@@ -95,6 +119,11 @@ const CorporateUsers: React.FC = () => {
   const handleSaveNotifications = async (userId: number, emailVal: boolean, smsVal: boolean) => {
     setActionLoading(userId);
     const phoneVal = phoneState[userId] || '';
+    const addressVal = addressState[userId] || '';
+    const rentVal = parseFloat(rentState[userId] || '0');
+    const expiryVal = expiryState[userId] || '';
+    const reminderDayVal = reminderDayState[userId] || 28;
+
     try {
       const response = await fetch(`/api/admin/users/${userId}/notifications`, {
         method: 'POST',
@@ -102,17 +131,21 @@ const CorporateUsers: React.FC = () => {
         body: JSON.stringify({
           email_enabled: emailVal,
           sms_enabled: smsVal,
-          phone_number: phoneVal
+          phone_number: phoneVal,
+          property_address: addressVal,
+          rent_amount: rentVal,
+          lease_expiry_date: expiryVal,
+          reminder_day_of_month: reminderDayVal
         })
       });
       if (response.ok) {
-        alert('Notification settings saved successfully for user.');
+        alert('Tenant settings saved successfully.');
         loadData();
       } else {
-        alert('Failed to update notification settings');
+        alert('Failed to update tenant settings');
       }
     } catch (err) {
-      console.error('Error saving notifications', err);
+      console.error('Error saving tenant details', err);
     } finally {
       setActionLoading(null);
     }
@@ -259,7 +292,7 @@ const CorporateUsers: React.FC = () => {
             Rental & Tenant User Management
           </Typography>
           <Typography variant="body1" color="textSecondary">
-            Property manager admin portal to manage tenant notifications, lease documents, and payment verifications.
+            Property manager admin portal to manage tenant lease terms, notifications, lease documents, and payment verifications.
           </Typography>
         </Box>
 
@@ -269,27 +302,67 @@ const CorporateUsers: React.FC = () => {
             Tenants List & Notification Preferences
           </Typography>
           <TableContainer sx={{ mt: 2 }}>
-            <Table>
+            <Table size="small">
               <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableRow>
-                  <TableCell><strong>ID</strong></TableCell>
-                  <TableCell><strong>Username</strong></TableCell>
+                  <TableCell><strong>Tenant / Email</strong></TableCell>
+                  <TableCell><strong>Property Address</strong></TableCell>
+                  <TableCell><strong>Monthly Rent</strong></TableCell>
+                  <TableCell><strong>Lease Expiry</strong></TableCell>
                   <TableCell><strong>Email</strong></TableCell>
-                  <TableCell><strong>Email Alerts</strong></TableCell>
-                  <TableCell><strong>SMS Alerts</strong></TableCell>
+                  <TableCell><strong>SMS</strong></TableCell>
                   <TableCell><strong>Phone Number</strong></TableCell>
-                  <TableCell align="center"><strong>Lease PDF</strong></TableCell>
+                  <TableCell><strong>Day</strong></TableCell>
+                  <TableCell align="center"><strong>Contract</strong></TableCell>
                   <TableCell align="center"><strong>Action</strong></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {users.map((u) => (
                   <TableRow key={u.id} hover>
-                    <TableCell>{u.id}</TableCell>
-                    <TableCell>{u.username}</TableCell>
-                    <TableCell>{u.email}</TableCell>
+                    {/* Username & Email */}
+                    <TableCell>
+                      <Typography variant="body2" fontWeight={600}>{u.username}</Typography>
+                      <Typography variant="caption" color="textSecondary">{u.email}</Typography>
+                    </TableCell>
+
+                    {/* Property Address */}
+                    <TableCell>
+                      <TextField
+                        size="small"
+                        variant="outlined"
+                        value={addressState[u.id] || ''}
+                        onChange={(e) => setAddressState({ ...addressState, [u.id]: e.target.value })}
+                        sx={{ width: '160px' }}
+                      />
+                    </TableCell>
+
+                    {/* Rent Amount */}
+                    <TableCell>
+                      <TextField
+                        size="small"
+                        variant="outlined"
+                        type="number"
+                        value={rentState[u.id] || '0'}
+                        onChange={(e) => setRentState({ ...rentState, [u.id]: e.target.value })}
+                        sx={{ width: '80px' }}
+                      />
+                    </TableCell>
+
+                    {/* Lease Expiry */}
+                    <TableCell>
+                      <TextField
+                        size="small"
+                        variant="outlined"
+                        type="date"
+                        value={expiryState[u.id] || ''}
+                        onChange={(e) => setExpiryState({ ...expiryState, [u.id]: e.target.value })}
+                        sx={{ width: '130px' }}
+                        InputLabelProps={{ shrink: true }}
+                      />
+                    </TableCell>
                     
-                    {/* Email Switch */}
+                    {/* Email Alerts Toggle */}
                     <TableCell>
                       <Switch
                         checked={u.rent_notifications_enabled}
@@ -301,7 +374,7 @@ const CorporateUsers: React.FC = () => {
                       />
                     </TableCell>
 
-                    {/* SMS Switch */}
+                    {/* SMS Alerts Toggle */}
                     <TableCell>
                       <Switch
                         checked={u.sms_notifications_enabled}
@@ -321,21 +394,36 @@ const CorporateUsers: React.FC = () => {
                         value={phoneState[u.id] || ''}
                         disabled={!u.sms_notifications_enabled}
                         onChange={(e) => setPhoneState({ ...phoneState, [u.id]: e.target.value })}
-                        sx={{ width: '150px' }}
+                        sx={{ width: '120px' }}
                       />
                     </TableCell>
 
-                    {/* Lease PDF uploads */}
+                    {/* Reminder Day of Month */}
+                    <TableCell>
+                      <Select
+                        size="small"
+                        value={reminderDayState[u.id] || 28}
+                        onChange={(e) => setReminderDayState({ ...reminderDayState, [u.id]: e.target.value as number })}
+                        sx={{ width: '70px' }}
+                      >
+                        {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
+                          <MenuItem key={day} value={day}>{day}</MenuItem>
+                        ))}
+                      </Select>
+                    </TableCell>
+
+                    {/* Contract PDF uploads */}
                     <TableCell align="center">
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
                         {u.rental_contract_path ? (
                           <IconButton 
                             color="primary" 
+                            size="small"
                             href={`/api/uploads/contracts/${u.rental_contract_path}`}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <DownloadIcon />
+                            <DownloadIcon fontSize="small" />
                           </IconButton>
                         ) : (
                           <Typography variant="caption" color="textSecondary" sx={{ fontStyle: 'italic' }}>
@@ -399,7 +487,14 @@ const CorporateUsers: React.FC = () => {
                       labelId="select-tenant-label"
                       label="Select Tenant"
                       value={selectedUserId}
-                      onChange={(e) => setSelectedUserId(e.target.value)}
+                      onChange={(e) => {
+                        setSelectedUserId(e.target.value);
+                        // Pre-fill amount based on selected user's rent_amount setting
+                        const selectedUser = users.find(u => u.id === parseInt(e.target.value));
+                        if (selectedUser && selectedUser.rent_amount) {
+                          setPaymentAmount(selectedUser.rent_amount.toString());
+                        }
+                      }}
                     >
                       {users.map(u => (
                         <MenuItem key={u.id} value={u.id}>{u.username} ({u.email})</MenuItem>
@@ -454,15 +549,13 @@ const CorporateUsers: React.FC = () => {
             <Table>
               <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableRow>
-                  <TableRow>
-                    <TableCell><strong>ID</strong></TableCell>
-                    <TableCell><strong>Tenant</strong></TableCell>
-                    <TableCell><strong>Due Date</strong></TableCell>
-                    <TableCell><strong>Amount</strong></TableCell>
-                    <TableCell align="center"><strong>Status</strong></TableCell>
-                    <TableCell align="center"><strong>Zelle Receipt</strong></TableCell>
-                    <TableCell align="center"><strong>Manual Actions</strong></TableCell>
-                  </TableRow>
+                  <TableCell><strong>ID</strong></TableCell>
+                  <TableCell><strong>Tenant</strong></TableCell>
+                  <TableCell><strong>Due Date</strong></TableCell>
+                  <TableCell><strong>Amount</strong></TableCell>
+                  <TableCell align="center"><strong>Status</strong></TableCell>
+                  <TableCell align="center"><strong>Zelle Receipt</strong></TableCell>
+                  <TableCell align="center"><strong>Manual Actions</strong></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

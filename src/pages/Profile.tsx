@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button, TextField, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, IconButton } from '@mui/material';
+import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button, TextField, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, MenuItem, Select, FormControl, InputLabel, IconButton } from '@mui/material';
 import DescriptionIcon from '@mui/icons-material/Description';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ReceiptIcon from '@mui/icons-material/Receipt';
+import HomeWorkIcon from '@mui/icons-material/HomeWork';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import { useAuth } from '../context/AuthContext';
 
 interface UserProfile {
@@ -17,6 +20,10 @@ interface RentalStatus {
   rent_notifications_enabled: boolean;
   sms_notifications_enabled: boolean;
   phone_number: string;
+  property_address: string;
+  rent_amount: number;
+  lease_expiry_date: string | null;
+  reminder_day_of_month: number;
   rental_contract_url: string | null;
   rental_contract_filename: string | null;
 }
@@ -42,6 +49,7 @@ const Profile: React.FC = () => {
   const [emailEnabled, setEmailEnabled] = useState(true);
   const [smsEnabled, setSmsEnabled] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [reminderDay, setReminderDay] = useState<number>(28);
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [prefsSuccess, setPrefsSuccess] = useState(false);
   const [uploadingPaymentId, setUploadingPaymentId] = useState<number | null>(null);
@@ -66,6 +74,7 @@ const Profile: React.FC = () => {
         setEmailEnabled(rentalData.rent_notifications_enabled);
         setSmsEnabled(rentalData.sms_notifications_enabled);
         setPhoneNumber(rentalData.phone_number || '');
+        setReminderDay(rentalData.reminder_day_of_month || 28);
       }
 
       // Fetch Payments
@@ -95,7 +104,8 @@ const Profile: React.FC = () => {
         body: JSON.stringify({
           email_enabled: emailEnabled,
           sms_enabled: smsEnabled,
-          phone_number: phoneNumber
+          phone_number: phoneNumber,
+          reminder_day_of_month: reminderDay
         })
       });
       if (response.ok) {
@@ -105,7 +115,8 @@ const Profile: React.FC = () => {
             ...rental,
             rent_notifications_enabled: data.rent_notifications_enabled,
             sms_notifications_enabled: data.sms_notifications_enabled,
-            phone_number: data.phone_number
+            phone_number: data.phone_number,
+            reminder_day_of_month: data.reminder_day_of_month
           });
         }
         setPrefsSuccess(true);
@@ -215,17 +226,43 @@ const Profile: React.FC = () => {
                 {profile.role.replace('_', ' ').toUpperCase()}
               </Typography>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body1">
+              <Typography variant="body1" sx={{ mb: 1 }}>
                 <strong>Email:</strong> {profile.email}
               </Typography>
+              
+              {/* Dynamic Property Details */}
+              {rental && rental.property_address && (
+                <Grid container spacing={2} sx={{ mt: 1 }}>
+                  <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <HomeWorkIcon color="primary" fontSize="small" />
+                    <Typography variant="body2">
+                      <strong>Property:</strong> {rental.property_address}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <AttachMoneyIcon color="primary" fontSize="small" />
+                    <Typography variant="body2">
+                      <strong>Monthly Rent:</strong> ${rental.rent_amount.toFixed(2)}
+                    </Typography>
+                  </Grid>
+                  {rental.lease_expiry_date && (
+                    <Grid item xs={12} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CalendarTodayIcon color="primary" fontSize="small" />
+                      <Typography variant="body2">
+                        <strong>Lease Expiry:</strong> {new Date(rental.lease_expiry_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                      </Typography>
+                    </Grid>
+                  )}
+                </Grid>
+              )}
             </Grid>
           </Grid>
         </Paper>
 
-        {/* Customer Rental Section */}
+        {/* Lease Agreement */}
         {rental && (
           <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
-            <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            <Typography variant="h5" fontWeight={700} gutterBottom>
               Lease Agreement
             </Typography>
             <Divider sx={{ my: 2 }} />
@@ -442,6 +479,27 @@ const Profile: React.FC = () => {
               helperText="Required for SMS notifications. Format: +[country_code][number]"
               sx={{ mt: 1 }}
             />
+
+            {/* Dynamic reminder day input */}
+            <FormControl fullWidth sx={{ mt: 2 }}>
+              <InputLabel id="reminder-day-label">Monthly Reminder Day</InputLabel>
+              <Select
+                labelId="reminder-day-label"
+                id="reminder-day-select"
+                value={reminderDay}
+                label="Monthly Reminder Day"
+                onChange={(e) => setReminderDay(e.target.value as number)}
+              >
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                  <MenuItem key={day} value={day}>
+                    Day {day} {day === 28 ? "(Default: safe for February)" : ""} {day === 30 || day === 31 ? "(Last days of month)" : ""}
+                  </MenuItem>
+                ))}
+              </Select>
+              <Typography variant="caption" color="textSecondary" sx={{ mt: 1, ml: 1.5 }}>
+                Select which day of the month you would like to receive notifications before the rent is due. We recommend day 28 to safely account for February.
+              </Typography>
+            </FormControl>
 
             {prefsSuccess && (
               <Alert severity="success" onClose={() => setPrefsSuccess(false)}>
