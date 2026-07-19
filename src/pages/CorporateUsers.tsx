@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Alert, CircularProgress, Switch, Button, IconButton } from '@mui/material';
+import { Container, Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Alert, CircularProgress, Switch, Button, IconButton, TextField, Grid, Card, CardContent, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DownloadIcon from '@mui/icons-material/Download';
+import CheckIcon from '@mui/icons-material/Check';
+import ClearIcon from '@mui/icons-material/Clear';
+import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
+import ReceiptIcon from '@mui/icons-material/Receipt';
+import SaveIcon from '@mui/icons-material/Save';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,16 +16,72 @@ interface UserData {
   email: string;
   role: string;
   rent_notifications_enabled: boolean;
+  sms_notifications_enabled: boolean;
+  phone_number: string;
   rental_contract_path: string | null;
+}
+
+interface PaymentData {
+  id: number;
+  user_id: number;
+  username: string;
+  amount: number;
+  due_date: string;
+  status: string;
+  receipt_image_url: string | null;
+  paid_at: string | null;
 }
 
 const CorporateUsers: React.FC = () => {
   const { user } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
+  const [payments, setPayments] = useState<PaymentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [actionLoading, setActionLoading] = useState<number | null>(null); // tracks user ID being updated
+  
+  // Action tracking
+  const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
+  const [phoneState, setPhoneState] = useState<{ [key: number]: string }>({});
+  
+  // Create payment form state
+  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [paymentAmount, setPaymentAmount] = useState<string>('1800.00');
+  const [paymentDueDate, setPaymentDueDate] = useState<string>('');
+
   const navigate = useNavigate();
+
+  const loadData = async () => {
+    try {
+      // Fetch Users
+      const usersRes = await fetch('/api/admin/rental/users');
+      if (!usersRes.ok) {
+        const data = await usersRes.json();
+        setError(data.error || 'Failed to load users');
+        setLoading(false);
+        return;
+      }
+      const usersData = await usersRes.json();
+      setUsers(usersData);
+
+      // Initialize phone numbers editing state
+      const initialPhones: { [key: number]: string } = {};
+      usersData.forEach((u: UserData) => {
+        initialPhones[u.id] = u.phone_number || '';
+      });
+      setPhoneState(initialPhones);
+
+      // Fetch Payments
+      const paymentsRes = await fetch('/api/admin/rental/payments');
+      if (paymentsRes.ok) {
+        const paymentsData = await paymentsRes.json();
+        setPayments(paymentsData);
+      }
+    } catch (err) {
+      setError('An error occurred while fetching data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (user && user.role !== 'corporate_user') {
@@ -28,47 +89,36 @@ const CorporateUsers: React.FC = () => {
       return;
     }
 
-    const fetchUsers = async () => {
-      try {
-        const response = await fetch('/api/admin/rental/users');
-        if (response.ok) {
-          const data = await response.json();
-          setUsers(data);
-        } else {
-          const data = await response.json();
-          setError(data.error || 'Failed to load users');
-        }
-      } catch (err) {
-        setError('An error occurred while fetching users');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUsers();
+    loadData();
   }, [user, navigate]);
 
-  const handleToggleNotifications = async (userId: number, currentStatus: boolean) => {
+  const handleSaveNotifications = async (userId: number, emailVal: boolean, smsVal: boolean) => {
     setActionLoading(userId);
+    const phoneVal = phoneState[userId] || '';
     try {
       const response = await fetch(`/api/admin/users/${userId}/notifications`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: !currentStatus })
+        body: JSON.stringify({
+          email_enabled: emailVal,
+          sms_enabled: smsVal,
+          phone_number: phoneVal
+        })
       });
       if (response.ok) {
-        setUsers(users.map(u => u.id === userId ? { ...u, rent_notifications_enabled: !currentStatus } : u));
+        alert('Notification settings saved successfully for user.');
+        loadData();
       } else {
         alert('Failed to update notification settings');
       }
     } catch (err) {
-      console.error('Error toggling notifications', err);
+      console.error('Error saving notifications', err);
     } finally {
       setActionLoading(null);
     }
   };
 
-  const handleFileChange = async (userId: number, event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleContractUpload = async (userId: number, event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
     
@@ -84,9 +134,8 @@ const CorporateUsers: React.FC = () => {
         body: formData
       });
       if (response.ok) {
-        const data = await response.json();
-        setUsers(users.map(u => u.id === userId ? { ...u, rental_contract_path: data.rental_contract_path } : u));
-        alert(`Contract uploaded successfully for user.`);
+        alert('Contract PDF uploaded successfully.');
+        loadData();
       } else {
         const data = await response.json();
         alert(data.error || 'Failed to upload contract');
@@ -96,6 +145,91 @@ const CorporateUsers: React.FC = () => {
       alert('An error occurred during file upload');
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleCreatePayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUserId || !paymentAmount || !paymentDueDate) {
+      alert('Please fill out all billing details');
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch('/api/admin/rental/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: parseInt(selectedUserId),
+          amount: parseFloat(paymentAmount),
+          due_date: paymentDueDate
+        })
+      });
+      if (response.ok) {
+        alert('Rental invoice scheduled successfully.');
+        setSelectedUserId('');
+        setPaymentDueDate('');
+        loadData();
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to schedule payment');
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Error creating payment', err);
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyPayment = async (paymentId: number, status: string) => {
+    setActionLoading(paymentId);
+    try {
+      const response = await fetch(`/api/admin/rental/payments/${paymentId}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if (response.ok) {
+        alert(`Payment status set to ${status}`);
+        loadData();
+      } else {
+        alert('Failed to update verification status');
+      }
+    } catch (err) {
+      console.error('Error verifying payment', err);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleTriggerReminder = async (paymentId: number) => {
+    setActionLoading(paymentId);
+    try {
+      const response = await fetch(`/api/admin/rental/payments/${paymentId}/remind`, {
+        method: 'POST'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const results = data.results;
+        alert(`Reminders triggered!\nEmail Status: ${results.email}\nSMS Status: ${results.sms}`);
+      } else {
+        alert('Failed to dispatch reminders');
+      }
+    } catch (err) {
+      console.error('Error triggering reminders', err);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'PAID':
+        return '#2e7d32'; // green
+      case 'PENDING_VERIFICATION':
+        return '#ed6c02'; // orange
+      default:
+        return '#d32f2f'; // red
     }
   };
 
@@ -116,82 +250,310 @@ const CorporateUsers: React.FC = () => {
   }
 
   return (
-    <Container maxWidth="lg">
-      <Box sx={{ mt: 8 }}>
-        <Typography variant="h4" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
-          Rental & Tenant User Management
-        </Typography>
-        <Typography variant="body1" color="textSecondary" sx={{ mb: 4 }}>
-          Admin control dashboard to manage rent notifications and upload legal lease agreements per tenant.
-        </Typography>
-        <TableContainer component={Paper} sx={{ borderRadius: '15px', mt: 4, boxShadow: 3 }}>
-          <Table>
-            <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
-              <TableRow>
-                <TableCell><strong>ID</strong></TableCell>
-                <TableCell><strong>Username</strong></TableCell>
-                <TableCell><strong>Email</strong></TableCell>
-                <TableCell><strong>Role</strong></TableCell>
-                <TableCell align="center"><strong>Rent Reminders</strong></TableCell>
-                <TableCell align="center"><strong>Lease Contract</strong></TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {users.map((u) => (
-                <TableRow key={u.id} hover>
-                  <TableCell>{u.id}</TableCell>
-                  <TableCell>{u.username}</TableCell>
-                  <TableCell>{u.email}</TableCell>
-                  <TableCell>{u.role.replace('_', ' ')}</TableCell>
-                  <TableCell align="center">
-                    <Switch
-                      checked={u.rent_notifications_enabled}
-                      onChange={() => handleToggleNotifications(u.id, u.rent_notifications_enabled)}
-                      disabled={actionLoading === u.id}
-                      color="primary"
-                    />
-                  </TableCell>
-                  <TableCell align="center">
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
-                      {u.rental_contract_path ? (
-                        <IconButton 
-                          color="primary" 
-                          href={`/api/uploads/contracts/${u.rental_contract_path}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Download Contract PDF"
-                        >
-                          <DownloadIcon />
-                        </IconButton>
-                      ) : (
-                        <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic' }}>
-                          No file
-                        </Typography>
-                      )}
-                      
-                      <Button
-                        component="label"
-                        variant="outlined"
-                        size="small"
-                        startIcon={actionLoading === u.id ? <CircularProgress size={16} /> : <CloudUploadIcon />}
+    <Container maxWidth="lg" sx={{ mb: 8 }}>
+      <Box sx={{ mt: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        
+        {/* Title */}
+        <Box>
+          <Typography variant="h4" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            Rental & Tenant User Management
+          </Typography>
+          <Typography variant="body1" color="textSecondary">
+            Property manager admin portal to manage tenant notifications, lease documents, and payment verifications.
+          </Typography>
+        </Box>
+
+        {/* Tenant Configuration List */}
+        <Paper elevation={3} sx={{ p: 4, borderRadius: '15px', boxShadow: 3 }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom>
+            Tenants List & Notification Preferences
+          </Typography>
+          <TableContainer sx={{ mt: 2 }}>
+            <Table>
+              <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+                <TableRow>
+                  <TableCell><strong>ID</strong></TableCell>
+                  <TableCell><strong>Username</strong></TableCell>
+                  <TableCell><strong>Email</strong></TableCell>
+                  <TableCell><strong>Email Alerts</strong></TableCell>
+                  <TableCell><strong>SMS Alerts</strong></TableCell>
+                  <TableCell><strong>Phone Number</strong></TableCell>
+                  <TableCell align="center"><strong>Lease PDF</strong></TableCell>
+                  <TableCell align="center"><strong>Action</strong></TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {users.map((u) => (
+                  <TableRow key={u.id} hover>
+                    <TableCell>{u.id}</TableCell>
+                    <TableCell>{u.username}</TableCell>
+                    <TableCell>{u.email}</TableCell>
+                    
+                    {/* Email Switch */}
+                    <TableCell>
+                      <Switch
+                        checked={u.rent_notifications_enabled}
+                        onChange={(e) => {
+                          const updated = users.map(userItem => userItem.id === u.id ? { ...userItem, rent_notifications_enabled: e.target.checked } : userItem);
+                          setUsers(updated);
+                        }}
                         disabled={actionLoading === u.id}
+                      />
+                    </TableCell>
+
+                    {/* SMS Switch */}
+                    <TableCell>
+                      <Switch
+                        checked={u.sms_notifications_enabled}
+                        onChange={(e) => {
+                          const updated = users.map(userItem => userItem.id === u.id ? { ...userItem, sms_notifications_enabled: e.target.checked } : userItem);
+                          setUsers(updated);
+                        }}
+                        disabled={actionLoading === u.id}
+                      />
+                    </TableCell>
+
+                    {/* Phone Input */}
+                    <TableCell>
+                      <TextField
+                        size="small"
+                        placeholder="+1234567890"
+                        value={phoneState[u.id] || ''}
+                        disabled={!u.sms_notifications_enabled}
+                        onChange={(e) => setPhoneState({ ...phoneState, [u.id]: e.target.value })}
+                        sx={{ width: '150px' }}
+                      />
+                    </TableCell>
+
+                    {/* Lease PDF uploads */}
+                    <TableCell align="center">
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                        {u.rental_contract_path ? (
+                          <IconButton 
+                            color="primary" 
+                            href={`/api/uploads/contracts/${u.rental_contract_path}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <DownloadIcon />
+                          </IconButton>
+                        ) : (
+                          <Typography variant="caption" color="textSecondary" sx={{ fontStyle: 'italic' }}>
+                            None
+                          </Typography>
+                        )}
+                        <Button
+                          component="label"
+                          variant="outlined"
+                          size="small"
+                          disabled={actionLoading === u.id}
+                          sx={{ p: 0.5, minWidth: 'auto', textTransform: 'none' }}
+                        >
+                          <CloudUploadIcon fontSize="small" />
+                          <input
+                            type="file"
+                            accept=".pdf"
+                            hidden
+                            onChange={(e) => handleContractUpload(u.id, e)}
+                          />
+                        </Button>
+                      </Box>
+                    </TableCell>
+
+                    {/* Save Button */}
+                    <TableCell align="center">
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        size="small"
+                        onClick={() => handleSaveNotifications(u.id, u.rent_notifications_enabled, u.sms_notifications_enabled)}
+                        disabled={actionLoading === u.id || (u.sms_notifications_enabled && !(phoneState[u.id] || '').trim())}
+                        startIcon={<SaveIcon />}
                         sx={{ textTransform: 'none' }}
                       >
-                        Upload
-                        <input
-                          type="file"
-                          accept=".pdf"
-                          hidden
-                          onChange={(e) => handleFileChange(u.id, e)}
-                        />
+                        Save
                       </Button>
-                    </Box>
-                  </TableCell>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+
+        {/* Schedule a Payment Form */}
+        <Card elevation={3} sx={{ borderRadius: '15px' }}>
+          <CardContent sx={{ p: 4 }}>
+            <Typography variant="h5" fontWeight={700} gutterBottom>
+              Schedule Tenant Rent Invoice
+            </Typography>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+              Schedule a monthly rent due date and amount for a specific tenant in the ledger.
+            </Typography>
+            <form onSubmit={handleCreatePayment}>
+              <Grid container spacing={3} alignItems="center">
+                <Grid item xs={12} sm={4}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel id="select-tenant-label">Select Tenant</InputLabel>
+                    <Select
+                      labelId="select-tenant-label"
+                      label="Select Tenant"
+                      value={selectedUserId}
+                      onChange={(e) => setSelectedUserId(e.target.value)}
+                    >
+                      {users.map(u => (
+                        <MenuItem key={u.id} value={u.id}>{u.username} ({u.email})</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={3}>
+                  <TextField
+                    label="Amount ($)"
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    type="number"
+                    value={paymentAmount}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={3}>
+                  <TextField
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    type="date"
+                    value={paymentDueDate}
+                    onChange={(e) => setPaymentDueDate(e.target.value)}
+                    helperText="Due Date"
+                  />
+                </Grid>
+                <Grid item xs={12} sm={2}>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    color="primary"
+                    fullWidth
+                    sx={{ textTransform: 'none', py: 1 }}
+                  >
+                    Schedule
+                  </Button>
+                </Grid>
+              </Grid>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Global Rental Billing Ledger */}
+        <Paper elevation={3} sx={{ p: 4, borderRadius: '15px' }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom>
+            Global Rental Billing & Receipts Ledger
+          </Typography>
+          <TableContainer sx={{ mt: 2 }}>
+            <Table>
+              <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+                <TableRow>
+                  <TableRow>
+                    <TableCell><strong>ID</strong></TableCell>
+                    <TableCell><strong>Tenant</strong></TableCell>
+                    <TableCell><strong>Due Date</strong></TableCell>
+                    <TableCell><strong>Amount</strong></TableCell>
+                    <TableCell align="center"><strong>Status</strong></TableCell>
+                    <TableCell align="center"><strong>Zelle Receipt</strong></TableCell>
+                    <TableCell align="center"><strong>Manual Actions</strong></TableCell>
+                  </TableRow>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+              </TableHead>
+              <TableBody>
+                {payments.map((p) => (
+                  <TableRow key={p.id} hover>
+                    <TableCell>{p.id}</TableCell>
+                    <TableCell>{p.username}</TableCell>
+                    <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                    <TableCell>${p.amount.toFixed(2)}</TableCell>
+                    
+                    {/* Status Badge */}
+                    <TableCell align="center">
+                      <span style={{ 
+                        color: 'white', 
+                        backgroundColor: getStatusColor(p.status), 
+                        padding: '4px 10px', 
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        display: 'inline-block'
+                      }}>
+                        {p.status === 'PENDING_VERIFICATION' ? 'VERIFY PROOF' : p.status}
+                      </span>
+                    </TableCell>
+
+                    {/* Receipt Image Link */}
+                    <TableCell align="center">
+                      {p.receipt_image_url ? (
+                        <Button 
+                          variant="text" 
+                          size="small" 
+                          href={`/api${p.receipt_image_url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          startIcon={<ReceiptIcon />}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          View Receipt
+                        </Button>
+                      ) : (
+                        <Typography variant="caption" color="textSecondary" sx={{ fontStyle: 'italic' }}>
+                          No receipt uploaded
+                        </Typography>
+                      )}
+                    </TableCell>
+
+                    {/* Verification and Reminder Controls */}
+                    <TableCell align="center">
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                        
+                        {/* Verify / Approve Checkmark */}
+                        <IconButton 
+                          color="success" 
+                          onClick={() => handleVerifyPayment(p.id, 'PAID')}
+                          disabled={p.status === 'PAID' || actionLoading === p.id}
+                          title="Verify / Mark Paid"
+                        >
+                          <CheckIcon />
+                        </IconButton>
+
+                        {/* Reject / Mark Unpaid */}
+                        <IconButton 
+                          color="error" 
+                          onClick={() => handleVerifyPayment(p.id, 'UNPAID')}
+                          disabled={p.status === 'UNPAID' || actionLoading === p.id}
+                          title="Reject / Set Unpaid"
+                        >
+                          <ClearIcon />
+                        </IconButton>
+
+                        {/* Dispatch SES/SNS Reminders */}
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          color="primary"
+                          disabled={p.status === 'PAID' || actionLoading === p.id}
+                          onClick={() => handleTriggerReminder(p.id)}
+                          startIcon={<NotificationsActiveIcon />}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          Remind
+                        </Button>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+
       </Box>
     </Container>
   );

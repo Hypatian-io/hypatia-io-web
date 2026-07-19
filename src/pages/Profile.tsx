@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button } from '@mui/material';
+import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button, TextField, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, IconButton } from '@mui/material';
 import DescriptionIcon from '@mui/icons-material/Description';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ReceiptIcon from '@mui/icons-material/Receipt';
 import { useAuth } from '../context/AuthContext';
 
 interface UserProfile {
@@ -12,67 +15,159 @@ interface UserProfile {
 
 interface RentalStatus {
   rent_notifications_enabled: boolean;
+  sms_notifications_enabled: boolean;
+  phone_number: string;
   rental_contract_url: string | null;
   rental_contract_filename: string | null;
+}
+
+interface PaymentRecord {
+  id: number;
+  amount: number;
+  due_date: string;
+  status: string;
+  receipt_image_url: string | null;
+  paid_at: string | null;
 }
 
 const Profile: React.FC = () => {
   const { refreshUser } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [rental, setRental] = useState<RentalStatus | null>(null);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [updatingNotifications, setUpdatingNotifications] = useState(false);
+  
+  // Notification fields state
+  const [emailEnabled, setEmailEnabled] = useState(true);
+  const [smsEnabled, setSmsEnabled] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [prefsSuccess, setPrefsSuccess] = useState(false);
+  const [uploadingPaymentId, setUploadingPaymentId] = useState<number | null>(null);
+
+  const fetchData = async () => {
+    try {
+      // Fetch Profile
+      const profileRes = await fetch('/api/profile');
+      if (!profileRes.ok) {
+        setError('Failed to load profile. Please login.');
+        setLoading(false);
+        return;
+      }
+      const profileData = await profileRes.json();
+      setProfile(profileData);
+
+      // Fetch Rental Status
+      const rentalRes = await fetch('/api/rental/status');
+      if (rentalRes.ok) {
+        const rentalData = await rentalRes.json();
+        setRental(rentalData);
+        setEmailEnabled(rentalData.rent_notifications_enabled);
+        setSmsEnabled(rentalData.sms_notifications_enabled);
+        setPhoneNumber(rentalData.phone_number || '');
+      }
+
+      // Fetch Payments
+      const paymentsRes = await fetch('/api/rental/payments');
+      if (paymentsRes.ok) {
+        const paymentsData = await paymentsRes.json();
+        setPayments(paymentsData);
+      }
+    } catch (err) {
+      setError('An error occurred while fetching data.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Fetch Profile
-        const profileRes = await fetch('/api/profile');
-        if (!profileRes.ok) {
-          setError('Failed to load profile. Please login.');
-          setLoading(false);
-          return;
-        }
-        const profileData = await profileRes.json();
-        setProfile(profileData);
-
-        // Fetch Rental Status
-        const rentalRes = await fetch('/api/rental/status');
-        if (rentalRes.ok) {
-          const rentalData = await rentalRes.json();
-          setRental(rentalData);
-        }
-      } catch (err) {
-        setError('An error occurred while fetching data.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchData();
   }, [refreshUser]);
 
-  const handleToggleNotifications = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!rental) return;
-    const checked = event.target.checked;
-    setUpdatingNotifications(true);
+  const handleSavePreferences = async () => {
+    setSavingPrefs(true);
+    setPrefsSuccess(false);
     try {
       const response = await fetch('/api/rental/notifications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: checked })
+        body: JSON.stringify({
+          email_enabled: emailEnabled,
+          sms_enabled: smsEnabled,
+          phone_number: phoneNumber
+        })
       });
       if (response.ok) {
         const data = await response.json();
-        setRental({ ...rental, rent_notifications_enabled: data.rent_notifications_enabled });
+        if (rental) {
+          setRental({
+            ...rental,
+            rent_notifications_enabled: data.rent_notifications_enabled,
+            sms_notifications_enabled: data.sms_notifications_enabled,
+            phone_number: data.phone_number
+          });
+        }
+        setPrefsSuccess(true);
       } else {
-        console.error('Failed to update notification settings');
+        alert('Failed to update notification preferences');
       }
     } catch (err) {
-      console.error('Error updating notification settings', err);
+      console.error('Error saving notification preferences', err);
     } finally {
-      setUpdatingNotifications(false);
+      setSavingPrefs(false);
+    }
+  };
+
+  const handleReceiptUpload = async (paymentId: number, event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    setUploadingPaymentId(paymentId);
+    
+    const formData = new FormData();
+    formData.append('receipt', file);
+
+    try {
+      const response = await fetch(`/api/rental/payments/${paymentId}/receipt`, {
+        method: 'POST',
+        body: formData
+      });
+      if (response.ok) {
+        alert('Payment receipt uploaded successfully. Status set to Pending Verification.');
+        fetchData(); // reload payments list
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to upload receipt');
+      }
+    } catch (err) {
+      console.error('Error uploading receipt', err);
+      alert('An error occurred during file upload');
+    } finally {
+      setUploadingPaymentId(null);
+    }
+  };
+
+  const getStatusChipColor = (status: string) => {
+    switch (status) {
+      case 'PAID':
+        return 'success';
+      case 'PENDING_VERIFICATION':
+        return 'warning';
+      default:
+        return 'error';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'PAID':
+        return 'Paid';
+      case 'PENDING_VERIFICATION':
+        return 'Pending Verification';
+      default:
+        return 'Unpaid';
     }
   };
 
@@ -94,10 +189,15 @@ const Profile: React.FC = () => {
 
   if (!profile) return null;
 
+  const upcomingPayments = payments.filter(p => p.status !== 'PAID');
+  const pastPayments = payments.filter(p => p.status === 'PAID');
+
   return (
-    <Container maxWidth="md">
-      <Box sx={{ mt: 8, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px', mb: 4 }}>
+    <Container maxWidth="md" sx={{ mb: 8 }}>
+      <Box sx={{ mt: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        
+        {/* User Card */}
+        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={4} sx={{ display: 'flex', justifyContent: 'center' }}>
               <Avatar
@@ -126,64 +226,244 @@ const Profile: React.FC = () => {
         {rental && (
           <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
             <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
-              My Rental Preferences & Documents
+              Lease Agreement
             </Typography>
             <Divider sx={{ my: 2 }} />
-            
-            <Box sx={{ mt: 2, mb: 4 }}>
-              <Typography variant="h6" fontWeight={600} gutterBottom>
-                Email Notifications
-              </Typography>
-              <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                Opt-in or opt-out of automatic email notifications reminding you of upcoming rent deadlines.
-              </Typography>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={rental.rent_notifications_enabled}
-                    onChange={handleToggleNotifications}
-                    disabled={updatingNotifications}
+            {rental.rental_contract_url ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2 }}>
+                <DescriptionIcon color="primary" sx={{ fontSize: 40 }} />
+                <Box>
+                  <Typography variant="body1" fontWeight={500}>
+                    Active Rental Lease Agreement (PDF)
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
+                    Legally signed lease contract.
+                  </Typography>
+                  <Button 
+                    variant="contained" 
                     color="primary"
-                  />
-                }
-                label={rental.rent_notifications_enabled ? "Rent reminders enabled" : "Rent reminders disabled"}
-              />
-            </Box>
-
-            <Box>
-              <Typography variant="h6" fontWeight={600} gutterBottom>
-                Rental Lease Agreement
-              </Typography>
-              {rental.rental_contract_url ? (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2 }}>
-                  <DescriptionIcon color="primary" sx={{ fontSize: 40 }} />
-                  <Box>
-                    <Typography variant="body1" fontWeight={500}>
-                      Lease Agreement Contract
-                    </Typography>
-                    <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
-                      Uploaded by the property manager.
-                    </Typography>
-                    <Button 
-                      variant="contained" 
-                      color="primary"
-                      href={`/api${rental.rental_contract_url}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{ textTransform: 'none' }}
-                    >
-                      Download Agreement (PDF)
-                    </Button>
-                  </Box>
+                    href={`/api${rental.rental_contract_url}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ textTransform: 'none' }}
+                  >
+                    Download Agreement
+                  </Button>
                 </Box>
-              ) : (
-                <Alert severity="info" sx={{ mt: 2 }}>
-                  No active rental contract PDF has been uploaded by the admin for your account yet.
-                </Alert>
-              )}
-            </Box>
+              </Box>
+            ) : (
+              <Alert severity="info" sx={{ mt: 2 }}>
+                No active rental contract PDF has been uploaded by the admin yet.
+              </Alert>
+            )}
           </Paper>
         )}
+
+        {/* Payments Ledger Section */}
+        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            Rental Payments Ledger
+          </Typography>
+          <Divider sx={{ my: 2 }} />
+
+          {/* Upcoming Payments */}
+          <Box sx={{ mt: 3, mb: 5 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#173458' }}>
+              Upcoming Payments
+            </Typography>
+            {upcomingPayments.length > 0 ? (
+              <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+                <Table>
+                  <TableHead sx={{ backgroundColor: '#f9fafb' }}>
+                    <TableRow>
+                      <TableCell><strong>Due Date</strong></TableCell>
+                      <TableCell><strong>Amount</strong></TableCell>
+                      <TableCell><strong>Status</strong></TableCell>
+                      <TableCell align="center"><strong>Receipt Action</strong></TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {upcomingPayments.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                        <TableCell>${p.amount.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Chip label={getStatusLabel(p.status)} color={getStatusChipColor(p.status)} size="small" />
+                        </TableCell>
+                        <TableCell align="center">
+                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
+                            {p.receipt_image_url && (
+                              <IconButton 
+                                color="primary" 
+                                href={`/api${p.receipt_image_url}`} 
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="View Uploaded Receipt"
+                              >
+                                <ReceiptIcon />
+                              </IconButton>
+                            )}
+                            <Button
+                              component="label"
+                              variant="outlined"
+                              size="small"
+                              startIcon={uploadingPaymentId === p.id ? <CircularProgress size={16} /> : <CloudUploadIcon />}
+                              disabled={uploadingPaymentId === p.id}
+                              sx={{ textTransform: 'none' }}
+                            >
+                              {p.receipt_image_url ? 'Re-upload' : 'Upload Receipt'}
+                              <input
+                                type="file"
+                                accept="image/*,.pdf"
+                                hidden
+                                onChange={(e) => handleReceiptUpload(p.id, e)}
+                              />
+                            </Button>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            ) : (
+              <Alert severity="success" icon={<CheckCircleIcon />} sx={{ mt: 2 }}>
+                All clear! No upcoming rent payments are due.
+              </Alert>
+            )}
+          </Box>
+
+          {/* Payment History */}
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#667085' }}>
+              Payment History
+            </Typography>
+            {pastPayments.length > 0 ? (
+              <TableContainer component={Paper} elevation={1} sx={{ mt: 2, borderRadius: '8px' }}>
+                <Table>
+                  <TableHead sx={{ backgroundColor: '#f9fafb' }}>
+                    <TableRow>
+                      <TableCell><strong>Due Date</strong></TableCell>
+                      <TableCell><strong>Amount</strong></TableCell>
+                      <TableCell><strong>Date Paid</strong></TableCell>
+                      <TableCell align="center"><strong>Receipt Receipt</strong></TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {pastPayments.map((p) => (
+                      <TableRow key={p.id} hover>
+                        <TableCell>{new Date(p.due_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                        <TableCell>${p.amount.toFixed(2)}</TableCell>
+                        <TableCell>{p.paid_at ? new Date(p.paid_at).toLocaleString() : 'N/A'}</TableCell>
+                        <TableCell align="center">
+                          {p.receipt_image_url ? (
+                            <Button 
+                              variant="text" 
+                              size="small" 
+                              href={`/api${p.receipt_image_url}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              startIcon={<ReceiptIcon />}
+                              sx={{ textTransform: 'none' }}
+                            >
+                              View Receipt
+                            </Button>
+                          ) : (
+                            <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic' }}>
+                              Direct Pay / Checked
+                            </Typography>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            ) : (
+              <Typography variant="body2" color="textSecondary" sx={{ fontStyle: 'italic', mt: 2 }}>
+                No past transactions recorded.
+              </Typography>
+            )}
+          </Box>
+        </Paper>
+
+        {/* Notifications & Reminders Control */}
+        <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: '15px' }}>
+          <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: "'Poppins', sans-serif" }}>
+            Reminders & Notifications
+          </Typography>
+          <Divider sx={{ my: 2 }} />
+          
+          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box>
+              <Typography variant="h6" fontWeight={600} gutterBottom>
+                Upcoming Payment Reminders
+              </Typography>
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
+                Configure how you want to be alerted about upcoming rent payment deadlines.
+              </Typography>
+            </Box>
+
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={emailEnabled}
+                      onChange={(e) => setEmailEnabled(e.target.checked)}
+                      color="primary"
+                    />
+                  }
+                  label="Email Notifications (SES template with Zelle details)"
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={smsEnabled}
+                      onChange={(e) => setSmsEnabled(e.target.checked)}
+                      color="primary"
+                    />
+                  }
+                  label="SMS Notifications (AWS SNS text alerts)"
+                />
+              </Grid>
+            </Grid>
+
+            <TextField
+              label="Phone Number (SMS recipient)"
+              variant="outlined"
+              fullWidth
+              disabled={!smsEnabled}
+              placeholder="+1234567890 (include country code)"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              helperText="Required for SMS notifications. Format: +[country_code][number]"
+              sx={{ mt: 1 }}
+            />
+
+            {prefsSuccess && (
+              <Alert severity="success" onClose={() => setPrefsSuccess(false)}>
+                Notification preferences saved successfully.
+              </Alert>
+            )}
+
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSavePreferences}
+                disabled={savingPrefs || (smsEnabled && !phoneNumber.trim())}
+                startIcon={savingPrefs && <CircularProgress size={16} color="inherit" />}
+                sx={{ textTransform: 'none', px: 4 }}
+              >
+                Save Preferences
+              </Button>
+            </Box>
+          </Box>
+        </Paper>
+
       </Box>
     </Container>
   );
