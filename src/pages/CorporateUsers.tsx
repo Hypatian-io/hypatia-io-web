@@ -19,6 +19,7 @@ interface UserData {
   sms_notifications_enabled: boolean;
   phone_number: string;
   property_address: string;
+  property_id: number | null;
   rent_amount: number;
   lease_expiry_date: string | null;
   reminder_day_of_month: number;
@@ -56,7 +57,7 @@ const CorporateUsers: React.FC = () => {
   
   // Local edit states for user grid
   const [phoneState, setPhoneState] = useState<{ [key: number]: string }>({});
-  const [addressState, setAddressState] = useState<{ [key: number]: string }>({});
+  const [propertyIdState, setPropertyIdState] = useState<{ [key: number]: number | '' }>({});
   const [rentState, setRentState] = useState<{ [key: number]: string }>({});
   const [expiryState, setExpiryState] = useState<{ [key: number]: string }>({});
   const [reminderDayState, setReminderDayState] = useState<{ [key: number]: number }>({});
@@ -83,21 +84,21 @@ const CorporateUsers: React.FC = () => {
 
       // Initialize editing states
       const phones: { [key: number]: string } = {};
-      const addresses: { [key: number]: string } = {};
+      const propIds: { [key: number]: number | '' } = {};
       const rents: { [key: number]: string } = {};
       const expiries: { [key: number]: string } = {};
       const reminderDays: { [key: number]: number } = {};
 
       usersData.forEach((u: UserData) => {
         phones[u.id] = u.phone_number || '';
-        addresses[u.id] = u.property_address || '';
+        propIds[u.id] = u.property_id || '';
         rents[u.id] = u.rent_amount ? u.rent_amount.toString() : '0';
         expiries[u.id] = u.lease_expiry_date || '';
         reminderDays[u.id] = u.reminder_day_of_month || 28;
       });
 
       setPhoneState(phones);
-      setAddressState(addresses);
+      setPropertyIdState(propIds);
       setRentState(rents);
       setExpiryState(expiries);
       setReminderDayState(reminderDays);
@@ -141,7 +142,7 @@ const CorporateUsers: React.FC = () => {
   const handleSaveNotifications = async (userId: number, emailVal: boolean, smsVal: boolean) => {
     setActionLoading(userId);
     const phoneVal = phoneState[userId] || '';
-    const addressVal = addressState[userId] || '';
+    const propertyIdVal = propertyIdState[userId] || '';
     const rentVal = parseFloat(rentState[userId] || '0');
     const expiryVal = expiryState[userId] || '';
     const reminderDayVal = reminderDayState[userId] || 28;
@@ -154,7 +155,7 @@ const CorporateUsers: React.FC = () => {
           email_enabled: emailVal,
           sms_enabled: smsVal,
           phone_number: phoneVal,
-          property_address: addressVal,
+          property_id: propertyIdVal,
           rent_amount: rentVal,
           lease_expiry_date: expiryVal,
           reminder_day_of_month: reminderDayVal
@@ -481,13 +482,21 @@ const CorporateUsers: React.FC = () => {
 
                     {/* Property Address */}
                     <TableCell>
-                      <TextField
-                        size="small"
-                        variant="outlined"
-                        value={addressState[u.id] || ''}
-                        onChange={(e) => setAddressState({ ...addressState, [u.id]: e.target.value })}
-                        sx={{ width: '160px' }}
-                      />
+                      <FormControl size="small" sx={{ width: '180px' }}>
+                        <Select
+                          value={propertyIdState[u.id] || ''}
+                          onChange={(e) => setPropertyIdState({ ...propertyIdState, [u.id]: e.target.value as number })}
+                        >
+                          <MenuItem value="">
+                            <em>Unassigned</em>
+                          </MenuItem>
+                          {properties.map((p) => (
+                            <MenuItem key={p.id} value={p.id}>
+                              {p.address}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
                     </TableCell>
 
                     {/* Rent Amount */}
