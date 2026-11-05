@@ -1,3 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hypatian-web-nginx-conf
+  namespace: default
+data:
+  default.conf: |
+    log_format json_analytics escape=json
+      '{'
+        '"time":"$time_iso8601",'
+        '"remote_addr":"$remote_addr",'
+        '"x_forwarded_for":"$http_x_forwarded_for",'
+        '"request_method":"$request_method",'
+        '"request_uri":"$request_uri",'
+        '"status":$status,'
+        '"body_bytes_sent":$body_bytes_sent,'
+        '"request_time":$request_time,'
+        '"http_referrer":"$http_referer",'
+        '"http_user_agent":"$http_user_agent",'
+        '"host":"$host"'
+      '}';
+
+    server {
+        listen 80;
+
+        access_log /var/log/nginx/access.log json_analytics;
+        error_log  /var/log/nginx/error.log warn;
+
+        # Root for static files
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+            try_files $uri /index.html;
+        }
+
+        # Proxy API requests to the backend service
+        location /api/ {
+            proxy_pass http://hypatian-web-app-service:80/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,18 +63,60 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: kubernetes.io/hostname
+                  - key: kubernetes.io/arch
                     operator: In
                     values:
-                      - kubeworker2
+                      - amd64
       containers:
       - name: hypatian-react
-        image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest  # Use the locally built image
+        image: 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest
         imagePullPolicy: Always
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            rm -f /var/log/nginx/access.log /var/log/nginx/error.log
+            touch /var/log/nginx/access.log /var/log/nginx/error.log
+            /bin/sh /fluent-bit/etc/rotate-logs.sh &
+            tail -F /var/log/nginx/access.log /var/log/nginx/error.log &
+            exec nginx -g "daemon off;"
         ports:
         - containerPort: 80
+        volumeMounts:
+        - name: nginx-conf
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+        - name: nginx-logs
+          mountPath: /var/log/nginx
+        - name: sidecar-config
+          mountPath: /fluent-bit/etc
+      - name: fluent-bit-sidecar
+        image: fluent/fluent-bit:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/fluent-bit/bin/fluent-bit", "-c", "/fluent-bit/etc/fluent-bit-nginx.conf"]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 24Mi
+          limits:
+            memory: 64Mi
+        volumeMounts:
+        - name: nginx-logs
+          mountPath: /var/log/nginx
+        - name: sidecar-config
+          mountPath: /fluent-bit/etc
       imagePullSecrets:
       - name: ecr-registry-secret
+      volumes:
+      - name: nginx-conf
+        configMap:
+          name: hypatian-web-nginx-conf
+      - name: nginx-logs
+        emptyDir:
+          sizeLimit: 100Mi
+      - name: sidecar-config
+        configMap:
+          name: fluent-bit-sidecar-config
+          defaultMode: 0755
 ---
 apiVersion: v1
 kind: Service

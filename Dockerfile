@@ -1,5 +1,16 @@
 # Stage 1: Build the React application
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
+
+# Remediate eMudhra (emSign) & Sectigo AAA CA compromise in build container
+RUN apk update && apk add --no-cache ca-certificates && \
+    rm -f /usr/share/ca-certificates/mozilla/*emSign* \
+          /usr/share/ca-certificates/mozilla/*Comodo_AAA* \
+          /etc/ssl/certs/*emSign* \
+          /etc/ssl/certs/*Comodo_AAA* && \
+    update-ca-certificates --fresh 2>/dev/null || update-ca-certificates
+
+ENV NODE_OPTIONS="--use-openssl-ca"
+ENV SSL_CERT_FILE="/etc/ssl/certs/ca-certificates.crt"
 
 WORKDIR /app
 
@@ -13,6 +24,14 @@ RUN npm run build
 
 # Stage 2: Serve the application using Nginx
 FROM nginx:alpine
+
+# Remediate eMudhra (emSign) & Sectigo AAA CA compromise in runtime container
+RUN apk update && apk upgrade --no-cache ca-certificates openssl libcrypto3 libssl3 && \
+    rm -f /usr/share/ca-certificates/mozilla/*emSign* \
+          /usr/share/ca-certificates/mozilla/*Comodo_AAA* \
+          /etc/ssl/certs/*emSign* \
+          /etc/ssl/certs/*Comodo_AAA* && \
+    update-ca-certificates --fresh 2>/dev/null || update-ca-certificates
 
 # Set the working directory to Nginx's static files location
 WORKDIR /usr/share/nginx/html
