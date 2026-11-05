@@ -20,7 +20,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: hypatian-web-service
+                name: coraza-waf-service
                 port:
                   number: 80
     - host: www.hypatian.io
@@ -30,11 +30,11 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: hypatian-web-service
+                name: coraza-waf-service
                 port:
                   number: 80
   defaultBackend:
     service:
-      name: hypatian-web-service
+      name: coraza-waf-service
       port:
         number: 80
