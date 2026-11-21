@@ -14,6 +14,7 @@ const Register: React.FC = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dob, setDob] = useState('');
   const [propertyAddress, setPropertyAddress] = useState('');
+  const [rentAmount, setRentAmount] = useState(0);
   
   const [image, setImage] = useState<File | null>(null);
   
@@ -39,6 +40,7 @@ const Register: React.FC = () => {
         if (tokenRes.ok && tokenData.valid) {
           setEmail(tokenData.email);
           setPropertyAddress(tokenData.property_address || 'Unassigned Property');
+          setRentAmount(tokenData.rent_amount || 0);
         } else {
           setTokenError(tokenData.error || 'The invitation link is invalid, expired, or has already been used.');
         }
@@ -214,6 +216,17 @@ const Register: React.FC = () => {
               label="Assigned Property Address"
               disabled
               value={propertyAddress}
+              sx={{ mt: 2 }}
+            />
+
+            <TextField
+              margin="normal"
+              required
+              fullWidth
+              id="rentAmount"
+              label="Contract Rent Amount"
+              disabled
+              value={rentAmount ? `$${rentAmount.toFixed(2)} / month` : '$0.00 / month'}
               sx={{ mt: 2 }}
             />
 

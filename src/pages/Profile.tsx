@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button, TextField, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, MenuItem, Select, FormControl, InputLabel, IconButton } from '@mui/material';
+import { Container, Typography, Box, Paper, Avatar, Grid, Divider, Alert, CircularProgress, FormControlLabel, Switch, Button, TextField, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, MenuItem, Select, FormControl, InputLabel, IconButton, Card, CardContent } from '@mui/material';
 import DescriptionIcon from '@mui/icons-material/Description';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -304,6 +304,63 @@ const Profile: React.FC = () => {
                 Rental Payments Ledger
               </Typography>
               <Divider sx={{ my: 2 }} />
+
+              {/* Zelle Payment Instructions */}
+              <Card variant="outlined" sx={{ mb: 4, borderColor: '#e3eaf3', borderRadius: '12px', backgroundColor: '#f0f4f8' }}>
+                <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                  <Typography variant="h5" fontWeight={700} color="#173458" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'center' }}>
+                    <ReceiptIcon fontSize="large" /> How to Pay Your Rent
+                  </Typography>
+                  <Typography variant="body1" color="textSecondary" sx={{ maxWidth: '600px', mb: 3 }}>
+                    Please transfer your monthly rent amount using the Zelle payment details below. 
+                    Once the transfer is complete, please upload your receipt confirmation image in the table below for admin verification.
+                  </Typography>
+                  
+                  <Box sx={{ mb: 4 }}>
+                    <Typography variant="subtitle1" fontWeight={600} color="textSecondary" gutterBottom>
+                      Zelle Recipient Tag:
+                    </Typography>
+                    <Typography 
+                      variant="h4" 
+                      fontWeight={800} 
+                      sx={{ 
+                        display: 'inline-block',
+                        backgroundColor: '#e3eaf3', 
+                        color: '#173458', 
+                        px: 3, 
+                        py: 1.5, 
+                        borderRadius: '8px',
+                        border: '2px dashed #173458',
+                        letterSpacing: '0.5px',
+                        fontFamily: 'monospace'
+                      }}
+                    >
+                      @hypatiansystemsllc
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <Typography variant="subtitle1" fontWeight={600} color="textSecondary" sx={{ mb: 1.5 }}>
+                      Scan QR Code to Pay:
+                    </Typography>
+                    <Box 
+                      component="img" 
+                      src="/api/assets/zelle_qr.png" 
+                      alt="Zelle QR Code" 
+                      sx={{ 
+                        maxWidth: '420px', 
+                        width: '100%', 
+                        height: 'auto', 
+                        border: '2px solid #e3eaf3', 
+                        borderRadius: '12px', 
+                        p: 2,
+                        backgroundColor: '#ffffff',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+                      }} 
+                    />
+                  </Box>
+                </CardContent>
+              </Card>
 
               {/* Upcoming Payments */}
               <Box sx={{ mt: 3, mb: 5 }}>

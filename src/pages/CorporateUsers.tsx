@@ -7,6 +7,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import ReceiptIcon from '@mui/icons-material/Receipt';
 import SaveIcon from '@mui/icons-material/Save';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { logEvent } from '../utils/logger';
@@ -25,6 +26,7 @@ interface UserData {
   lease_expiry_date: string | null;
   reminder_day_of_month: number;
   rental_contract_path: string | null;
+  exempt_reminder_month: string | null;
 }
 
 interface PaymentData {
@@ -42,8 +44,9 @@ const CorporateUsers: React.FC = () => {
   const { user } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
   const [payments, setPayments] = useState<PaymentData[]>([]);
-  const [invites, setInvites] = useState<{ id: number, email: string, token: string, expires_at: string, used: boolean, created_at: string, property_address?: string }[]>([]);
+  const [invites, setInvites] = useState<{ id: number, email: string, token: string, expires_at: string, used: boolean, created_at: string, property_address?: string, rent_amount?: number }[]>([]);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRentAmount, setInviteRentAmount] = useState('1800.00');
   const [sendingInvite, setSendingInvite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,8 +62,19 @@ const CorporateUsers: React.FC = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [dialogSeverity, setDialogSeverity] = useState<'success' | 'error' | 'info'>('info');
   
+  // User delete confirmation state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [userToDeleteId, setUserToDeleteId] = useState<number | null>(null);
+  const [userToDeleteName, setUserToDeleteName] = useState<string>('');
+
+  // Rescind invite confirmation state
+  const [rescindConfirmOpen, setRescindConfirmOpen] = useState(false);
+  const [inviteToRescindId, setInviteToRescindId] = useState<number | null>(null);
+  const [inviteToRescindEmail, setInviteToRescindEmail] = useState<string>('');
+  
   // Action tracking
   const [actionLoading, setActionLoading] = useState<number | null>(null); // user ID or payment ID
+  const [uploadingReceiptId, setUploadingReceiptId] = useState<number | null>(null);
   
   // Local edit states for user grid
   const [phoneState, setPhoneState] = useState<{ [key: number]: string }>({});
@@ -231,6 +245,42 @@ const CorporateUsers: React.FC = () => {
       setActionLoading(null);
     }
   };
+  const handleTriggerManualReminder = async (userId: number) => {
+    setActionLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/rental/users/${userId}/trigger-reminder`, {
+        method: 'POST'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const results = data.results;
+        const msg = `Billing reminder sent! Email Status: ${results.email}, SMS Status: ${results.sms}. This tenant has also been automatically exempted from automated reminders for the current month (${data.exempt_reminder_month}).`;
+        setDialogTitle('Success');
+        setDialogMessage(msg);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Manually triggered payment reminder for user ID: ${userId} - Email: ${results.email}, SMS: ${results.sms}`);
+        loadData();
+      } else {
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to trigger manual billing reminder.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to trigger manual reminder for user ID: ${userId}: ${errMsg}`);
+      }
+    } catch (err: any) {
+      console.error('Error triggering manual reminder', err);
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred while triggering the manual reminder.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception triggering manual reminder for user ID: ${userId}`, { error: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   const handleContractUpload = async (userId: number, event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -272,6 +322,51 @@ const CorporateUsers: React.FC = () => {
       logEvent('error', `Exception uploading contract for user ID: ${userId}`, { error: err.message });
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleAdminReceiptUpload = async (paymentId: number, event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    setUploadingReceiptId(paymentId);
+    
+    const formData = new FormData();
+    formData.append('receipt', file);
+
+    try {
+      const response = await fetch(`/api/admin/rental/payments/${paymentId}/receipt`, {
+        method: 'POST',
+        body: formData
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setDialogTitle('Success');
+        setDialogMessage(data.message || 'Payment receipt uploaded successfully on behalf of tenant.');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Admin uploaded receipt for payment ID: ${paymentId}, filename: ${file.name}`);
+        loadData();
+      } else {
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to upload receipt.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to upload receipt for payment ID: ${paymentId}: ${errMsg}`);
+      }
+    } catch (err: any) {
+      console.error('Error uploading receipt', err);
+      setDialogTitle('Error');
+      setDialogMessage('An unexpected error occurred during receipt upload.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception uploading receipt for payment ID: ${paymentId}`, { error: err.message });
+    } finally {
+      setUploadingReceiptId(null);
+      event.target.value = '';
     }
   };
 
@@ -399,9 +494,9 @@ const CorporateUsers: React.FC = () => {
 
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteEmail || !selectedPropId) {
+    if (!inviteEmail || !selectedPropId || !inviteRentAmount) {
       setDialogTitle('Warning');
-      setDialogMessage('Please provide both email and property selection.');
+      setDialogMessage('Please provide email, property selection, and monthly rent amount.');
       setDialogSeverity('info');
       setDialogOpen(true);
       return;
@@ -411,16 +506,17 @@ const CorporateUsers: React.FC = () => {
       const response = await fetch('/api/admin/invites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: inviteEmail, property_id: selectedPropId })
+        body: JSON.stringify({ email: inviteEmail, property_id: selectedPropId, rent_amount: parseFloat(inviteRentAmount) })
       });
       if (response.ok) {
         setDialogTitle('Success');
         setDialogMessage(`Invite generated and emailed to ${inviteEmail}!`);
         setDialogSeverity('success');
         setDialogOpen(true);
-        logEvent('info', `Successfully sent invite to ${inviteEmail} for property ID: ${selectedPropId}`);
+        logEvent('info', `Successfully sent invite to ${inviteEmail} for property ID: ${selectedPropId} with rent: ${inviteRentAmount}`);
         setInviteEmail('');
         setSelectedPropId('');
+        setInviteRentAmount('1800.00');
         // Reload invites list
         const invitesRes = await fetch('/api/admin/invites');
         if (invitesRes.ok) {
@@ -521,6 +617,89 @@ const CorporateUsers: React.FC = () => {
       setDialogSeverity('error');
       setDialogOpen(true);
       logEvent('error', `Exception deleting property ID: ${propId}`, { error: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDeleteUser = (userId: number, username: string) => {
+    setUserToDeleteId(userId);
+    setUserToDeleteName(username);
+    setDeleteConfirmOpen(true);
+  };
+
+  const executeDeleteUser = async (userId: number, username: string) => {
+    setActionLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        setDialogTitle('Success');
+        setDialogMessage('Tenant user deleted successfully!');
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Deleted tenant user ID: ${userId} (${username})`);
+        loadData();
+      } else {
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to delete tenant user.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to delete tenant user ID: ${userId}: ${errMsg}`);
+      }
+    } catch (err: any) {
+      setDialogTitle('Error');
+      setDialogMessage('An error occurred while deleting tenant user.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception deleting tenant user ID: ${userId}`, { error: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleRescindInvite = (inviteId: number, email: string) => {
+    setInviteToRescindId(inviteId);
+    setInviteToRescindEmail(email);
+    setRescindConfirmOpen(true);
+  };
+
+  const executeRescindInvite = async (inviteId: number, email: string) => {
+    setActionLoading(inviteId);
+    try {
+      const response = await fetch(`/api/admin/invites/${inviteId}`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        setDialogTitle('Success');
+        setDialogMessage(`Invitation for ${email} has been rescinded successfully.`);
+        setDialogSeverity('success');
+        setDialogOpen(true);
+        logEvent('info', `Rescinded invite ID: ${inviteId} for ${email}`);
+        
+        // Reload invites
+        const invitesRes = await fetch('/api/admin/invites');
+        if (invitesRes.ok) {
+          setInvites(await invitesRes.json());
+        }
+      } else {
+        const data = await response.json();
+        const errMsg = data.error || 'Failed to rescind invitation.';
+        setDialogTitle('Error');
+        setDialogMessage(errMsg);
+        setDialogSeverity('error');
+        setDialogOpen(true);
+        logEvent('error', `Failed to rescind invite ID: ${inviteId}: ${errMsg}`);
+      }
+    } catch (err: any) {
+      setDialogTitle('Error');
+      setDialogMessage('An error occurred while rescinding the invitation.');
+      setDialogSeverity('error');
+      setDialogOpen(true);
+      logEvent('error', `Exception rescinding invite ID: ${inviteId}`, { error: err.message });
     } finally {
       setActionLoading(null);
     }
@@ -771,6 +950,35 @@ const CorporateUsers: React.FC = () => {
                         >
                           Test
                         </Button>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          onClick={() => handleTriggerManualReminder(u.id)}
+                          disabled={actionLoading === u.id}
+                          startIcon={<NotificationsActiveIcon />}
+                          sx={{ 
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            backgroundColor: u.exempt_reminder_month === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}` ? '#4caf50' : '#ed6c02',
+                            color: '#ffffff',
+                            '&:hover': {
+                              backgroundColor: u.exempt_reminder_month === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}` ? '#388e3c' : '#e65100'
+                            }
+                          }}
+                        >
+                          {u.exempt_reminder_month === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}` ? 'Sent' : 'Remind'}
+                        </Button>
+                        <Button
+                          variant="contained"
+                          color="error"
+                          size="small"
+                          onClick={() => handleDeleteUser(u.id, u.username)}
+                          disabled={actionLoading === u.id}
+                          startIcon={<DeleteIcon />}
+                          sx={{ textTransform: 'none' }}
+                        >
+                          Delete
+                        </Button>
                       </Box>
                     </TableCell>
                   </TableRow>
@@ -891,25 +1099,45 @@ const CorporateUsers: React.FC = () => {
                       </span>
                     </TableCell>
 
-                    {/* Receipt Image Link */}
+                    {/* Receipt Image Link & Admin Upload */}
                     <TableCell align="center">
-                      {p.receipt_image_url ? (
-                        <Button 
-                          variant="text" 
-                          size="small" 
-                          href={`/api${p.receipt_image_url}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          startIcon={<ReceiptIcon />}
-                          sx={{ textTransform: 'none' }}
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
+                        {p.receipt_image_url ? (
+                          <Button 
+                            variant="text" 
+                            size="small" 
+                            href={`/api${p.receipt_image_url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            startIcon={<ReceiptIcon />}
+                            sx={{ textTransform: 'none' }}
+                          >
+                            View
+                          </Button>
+                        ) : (
+                          <Typography variant="caption" color="textSecondary" sx={{ fontStyle: 'italic', mr: 0.5 }}>
+                            None
+                          </Typography>
+                        )}
+                        <Button
+                          component="label"
+                          variant={p.receipt_image_url ? "outlined" : "contained"}
+                          size="small"
+                          color={p.receipt_image_url ? "inherit" : "primary"}
+                          startIcon={uploadingReceiptId === p.id ? <CircularProgress size={14} /> : <CloudUploadIcon />}
+                          disabled={uploadingReceiptId === p.id || actionLoading === p.id}
+                          sx={{ textTransform: 'none', py: 0.25, px: 1, fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                          title={p.receipt_image_url ? "Upload replacement receipt on behalf of tenant" : "Upload receipt on behalf of tenant"}
                         >
-                          View Receipt
+                          {p.receipt_image_url ? 'Replace' : 'Upload'}
+                          <input
+                            type="file"
+                            accept="image/*,.pdf"
+                            hidden
+                            onChange={(e) => handleAdminReceiptUpload(p.id, e)}
+                          />
                         </Button>
-                      ) : (
-                        <Typography variant="caption" color="textSecondary" sx={{ fontStyle: 'italic' }}>
-                          No receipt uploaded
-                        </Typography>
-                      )}
+                      </Box>
                     </TableCell>
 
                     {/* Verification and Reminder Controls */}
@@ -993,6 +1221,16 @@ const CorporateUsers: React.FC = () => {
                 ))}
               </Select>
             </FormControl>
+            <TextField
+              required
+              id="inviteRentAmount"
+              label="Monthly Rent Amount"
+              type="number"
+              placeholder="1800.00"
+              value={inviteRentAmount}
+              onChange={(e) => setInviteRentAmount(e.target.value)}
+              sx={{ flex: '1 1 150px' }}
+            />
             <Button
               type="submit"
               variant="contained"
@@ -1015,10 +1253,12 @@ const CorporateUsers: React.FC = () => {
                   <TableRow>
                     <TableCell><strong>Email</strong></TableCell>
                     <TableCell><strong>Property</strong></TableCell>
+                    <TableCell><strong>Monthly Rent</strong></TableCell>
                     <TableCell><strong>Invite Token</strong></TableCell>
                     <TableCell><strong>Created At</strong></TableCell>
                     <TableCell><strong>Expires At</strong></TableCell>
                     <TableCell align="center"><strong>Status</strong></TableCell>
+                    <TableCell align="center"><strong>Actions</strong></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1026,6 +1266,7 @@ const CorporateUsers: React.FC = () => {
                     <TableRow key={inv.id} hover>
                       <TableCell>{inv.email}</TableCell>
                       <TableCell>{inv.property_address || 'N/A'}</TableCell>
+                      <TableCell>${inv.rent_amount ? inv.rent_amount.toFixed(2) : '0.00'}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '12px' }}>
                         {inv.token.substring(0, 15)}...
                         <Button 
@@ -1058,6 +1299,20 @@ const CorporateUsers: React.FC = () => {
                         }}>
                           {inv.used ? 'REGISTERED' : (new Date(inv.expires_at) < new Date() ? 'EXPIRED' : 'PENDING')}
                         </span>
+                      </TableCell>
+                      <TableCell align="center">
+                        {!inv.used && (
+                          <Button
+                            variant="outlined"
+                            color="error"
+                            size="small"
+                            onClick={() => handleRescindInvite(inv.id, inv.email)}
+                            disabled={actionLoading === inv.id}
+                            sx={{ textTransform: 'none' }}
+                          >
+                            Rescind
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1161,6 +1416,70 @@ const CorporateUsers: React.FC = () => {
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)} variant="contained" autoFocus sx={{ textTransform: 'none' }}>
             Dismiss
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* User Deletion Confirmation Dialog */}
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle sx={{ fontWeight: 700, color: '#d32f2f' }}>
+          Confirm Tenant Deletion
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to permanently delete tenant user <strong>{userToDeleteName}</strong>? 
+            This will permanently remove their profile, access, and all associated billing/payment records. This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} sx={{ textTransform: 'none', color: '#667085' }}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={() => {
+              setDeleteConfirmOpen(false);
+              if (userToDeleteId !== null) {
+                executeDeleteUser(userToDeleteId, userToDeleteName);
+              }
+            }} 
+            variant="contained" 
+            color="error" 
+            autoFocus 
+            sx={{ textTransform: 'none' }}
+          >
+            Confirm Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Rescind Invite Confirmation Dialog */}
+      <Dialog open={rescindConfirmOpen} onClose={() => setRescindConfirmOpen(false)}>
+        <DialogTitle sx={{ fontWeight: 700, color: '#d32f2f' }}>
+          Confirm Rescind Invitation
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to rescind the invitation sent to <strong>{inviteToRescindEmail}</strong>? 
+            This will invalidate their registration token, preventing them from signing up.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRescindConfirmOpen(false)} sx={{ textTransform: 'none', color: '#667085' }}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={() => {
+              setRescindConfirmOpen(false);
+              if (inviteToRescindId !== null) {
+                executeRescindInvite(inviteToRescindId, inviteToRescindEmail);
+              }
+            }} 
+            variant="contained" 
+            color="error" 
+            autoFocus 
+            sx={{ textTransform: 'none' }}
+          >
+            Confirm Rescind
           </Button>
         </DialogActions>
       </Dialog>
