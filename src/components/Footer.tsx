@@ -57,8 +57,11 @@ const Footer: React.FC = () => {
               Research &amp; Portal
             </Typography>
             <Stack spacing={0.85}>
+              <Link component={RouterLink} to="/research" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
+                Embedded Research Hub
+              </Link>
               <Link href={BLOG_URL} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
-                Research Blog
+                blog.hypatian.io
               </Link>
               <Link href={GITHUB_ORG_URL} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
                 GitHub (Hypatian-io)

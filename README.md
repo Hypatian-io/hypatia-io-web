@@ -1,6 +1,6 @@
 # Hypatian Systems LLC (`hypatian.io`)
 
-Official frontend web application for **Hypatian Systems LLC** — a cybersecurity capabilities provider specializing in **Cyber Defense**, **Penetration Testing (SAST + DAST)**, **Application Security Audits**, and **Incident Response / Computer Forensics**, alongside the authenticated Client Portal.
+Official frontend web application for **Hypatian Systems LLC** — a cybersecurity capabilities provider specializing in **Cyber Defense**, **Penetration Testing (SAST + DAST)**, **Application Security Audits**, and **Incident Response / Computer Forensics**, alongside embedded Hypatian Systems Research publications and the authenticated Client Portal.
 
 - **Website:** [https://www.hypatian.io](https://www.hypatian.io)
 - **Research Blog:** [https://blog.hypatian.io](https://blog.hypatian.io)
@@ -12,9 +12,10 @@ Official frontend web application for **Hypatian Systems LLC** — a cybersecuri
 
 | Route | Purpose |
 | :--- | :--- |
-| `/` | Landing page: cybersecurity hero, 4 core capabilities, fixed-scope pentest pricing, and custom quote CTA |
-| `/services` | Full capability breakdown (Cyber Defense, Penetration Testing, Security Audits, Incident Response & Forensics) + 4-phase workflow |
+| `/` | Landing page: cybersecurity hero, 4 core capabilities, fixed-scope pentest pricing, embedded Cyber Defense research blog showcase, and custom quote CTA |
+| `/services` | Full capability breakdown (Cyber Defense with embedded Coraza WAF & OpenSearch SIEM post, Penetration Testing, Security Audits, Incident Response & Forensics) + 4-phase workflow |
 | `/pricing` | Fixed-scope Penetration Testing & Application Security Audit pricing (`$1,500` Seed/MVP, `$2,500` Early Startup, `$7,500` Growth/Scale, `$14k+` Enterprise), scope sizing matrix, and downloadable brochure PDF (`/hypatian-security-audit-pricing-brochure.pdf`) |
+| `/research` (`/blog`) | Embedded live `blog.hypatian.io` reader showcasing Coraza WAF v3, OpenSearch SIEM & Security Analytics, telemetry gallery, and systems research series |
 | `/about` | Engineering-first cybersecurity principles and published defense research links |
 | `/contact` | Direct `saad@hypatian.io` contact and interactive quote email draft builder for pentests and custom capabilities |
 | `/login`, `/register`, `/profile`, `/corporate`, `/forgot-password`, `/reset-password` | Authenticated Client & Admin Portal |
