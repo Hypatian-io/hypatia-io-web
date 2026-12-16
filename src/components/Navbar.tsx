@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { id: "nav-btn-home", label: "Home", to: "/" },
   { id: "nav-btn-services", label: "Capabilities", to: "/services" },
   { id: "nav-btn-pricing", label: "Pricing", to: "/pricing" },
+  { id: "nav-btn-research", label: "Research & Blog", to: "/research" },
   { id: "nav-btn-about", label: "About", to: "/about" },
   { id: "nav-btn-contact", label: "Contact", to: "/contact" },
 ];
@@ -34,7 +35,7 @@ const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
-  const isMobile = useMediaQuery("(max-width:960px)");
+  const isMobile = useMediaQuery("(max-width:1050px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const logo = prefersDarkMode ? logoDark : logoLight;
@@ -120,7 +121,10 @@ const Navbar: React.FC = () => {
                   key={item.to}
                   component={RouterLink}
                   to={item.to}
-                  selected={location.pathname === item.to}
+                  selected={
+                    location.pathname === item.to ||
+                    (item.to === "/research" && location.pathname === "/blog")
+                  }
                   onClick={() => setDrawerOpen(false)}
                   sx={{ borderRadius: 1 }}
                 >
@@ -188,9 +192,11 @@ const Navbar: React.FC = () => {
           </Drawer>
         </>
       ) : (
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={0.25} alignItems="center">
           {NAV_ITEMS.map((item) => {
-            const isActive = location.pathname === item.to;
+            const isActive =
+              location.pathname === item.to ||
+              (item.to === "/research" && location.pathname === "/blog");
             return (
               <Button
                 key={item.to}
@@ -198,14 +204,14 @@ const Navbar: React.FC = () => {
                 component={RouterLink}
                 to={item.to}
                 className={`nav-link${isActive ? " nav-link-active" : ""}`}
-                sx={{ fontWeight: 600 }}
+                sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
               >
                 {item.label}
               </Button>
             );
           })}
 
-          <Divider orientation="vertical" flexItem sx={{ mx: 1, my: 1 }} />
+          <Divider orientation="vertical" flexItem sx={{ mx: 0.75, my: 1 }} />
 
           {isAuthenticated ? (
             <>
@@ -215,7 +221,7 @@ const Navbar: React.FC = () => {
                   component={RouterLink}
                   to="/corporate"
                   className="nav-link"
-                  sx={{ fontWeight: 600 }}
+                  sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
                 >
                   Manage Users
                 </Button>
@@ -225,7 +231,7 @@ const Navbar: React.FC = () => {
                 component={RouterLink}
                 to="/profile"
                 className="nav-link"
-                sx={{ fontWeight: 600 }}
+                sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
               >
                 Profile ({user?.username})
               </Button>

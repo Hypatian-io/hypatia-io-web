@@ -20,6 +20,7 @@ import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import crestDark from "../assets/hypatian_crest_dark.png";
 import PentestPricingSection from "../components/PentestPricingSection";
+import EmbeddedBlogSection from "../components/EmbeddedBlogSection";
 import { BLOG_URL, CAPABILITIES, CONTACT_EMAIL } from "../data/securityData";
 
 const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
@@ -125,9 +126,9 @@ const Home: React.FC = () => {
                   Request Custom Quote
                 </Button>
                 <Button
-                  id="hero-btn-capabilities"
+                  id="hero-btn-research"
                   component={RouterLink}
-                  to="/services"
+                  to="/research"
                   variant="text"
                   size="large"
                   sx={{
@@ -138,7 +139,7 @@ const Home: React.FC = () => {
                     "&:hover": { bgcolor: "rgba(147, 209, 237, 0.1)" },
                   }}
                 >
-                  Explore Capabilities
+                  Research &amp; Blog
                 </Button>
               </Stack>
             </Grid>
@@ -166,7 +167,7 @@ const Home: React.FC = () => {
             {[
               { label: "Fixed-Scope Pentests", value: "$1,500 – $14k+" },
               { label: "Methodology", value: "White-Box SAST + Live DAST" },
-              { label: "Included Verification", value: "2 Free Fix Re-Tests" },
+              { label: "Cyber Defense Stack", value: "Coraza v3 WAF + OpenSearch SIEM" },
               { label: "Report Delivery", value: "Markdown + AES-256 PDF" },
             ].map((stat, idx) => (
               <Grid key={idx} size={{ xs: 12, sm: 6, md: 3 }}>
@@ -323,8 +324,11 @@ const Home: React.FC = () => {
         <PentestPricingSection />
       </Box>
 
-      {/* Research & Direct Contact CTA */}
-      <Box component="section" sx={{ py: { xs: 6, md: 7 }, width: "100%" }}>
+      {/* Embedded Research & Blog Showcase (Coraza WAF + OpenSearch SIEM) */}
+      <EmbeddedBlogSection compact />
+
+      {/* Direct Contact CTA */}
+      <Box component="section" sx={{ pb: { xs: 6, md: 7 }, width: "100%" }}>
         <Container maxWidth="lg">
           <Box
             sx={{
@@ -397,7 +401,7 @@ const Home: React.FC = () => {
                       },
                     }}
                   >
-                    Read Hypatian Systems Research
+                    Visit blog.hypatian.io
                   </Button>
                 </Stack>
               </Grid>

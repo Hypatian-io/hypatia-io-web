@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
+  Collapse,
   Container,
   Divider,
   Grid2 as Grid,
@@ -21,11 +22,15 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import ArticleIcon from "@mui/icons-material/Article";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import {
   BLOG_URL,
   CAPABILITIES,
   CONTACT_EMAIL,
   ENGAGEMENT_WORKFLOW,
+  RESEARCH_POSTS,
   WAF_REPO_URL,
 } from "../data/securityData";
 
@@ -41,6 +46,8 @@ const Services: React.FC = () => {
   const isDark = theme.palette.mode === "dark";
   const borderColor = isDark ? "#1c3a5c" : "#d8e5f1";
   const surfaceTint = isDark ? "rgba(147, 209, 237, 0.06)" : "#f4f8fc";
+  const [showEmbeddedCyberPost, setShowEmbeddedCyberPost] = useState(true);
+  const featuredCyberPost = RESEARCH_POSTS[0];
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -153,6 +160,16 @@ const Services: React.FC = () => {
                         {cap.id === "cyber-defense" && (
                           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={2.5}>
                             <Chip
+                              component={RouterLink}
+                              to="/research"
+                              clickable
+                              size="small"
+                              icon={<ArticleIcon sx={{ fontSize: 14 }} />}
+                              label="Research & Blog"
+                              color="primary"
+                              variant="outlined"
+                            />
+                            <Chip
                               component="a"
                               href={WAF_REPO_URL}
                               target="_blank"
@@ -160,7 +177,7 @@ const Services: React.FC = () => {
                               clickable
                               size="small"
                               icon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-                              label="Coraza WAF Reference Repo"
+                              label="Coraza WAF Repo"
                               variant="outlined"
                             />
                             <Chip
@@ -198,6 +215,83 @@ const Services: React.FC = () => {
                     </Box>
                   </Grid>
                 </Grid>
+
+                {/* Embedded Cyber Defense Research Post directly inside Cyber Defense offering */}
+                {cap.id === "cyber-defense" && (
+                  <Box mt={4} pt={3} sx={{ borderTop: `1px solid ${borderColor}` }}>
+                    <Stack
+                      direction={{ xs: "column", md: "row" }}
+                      justifyContent="space-between"
+                      alignItems={{ xs: "flex-start", md: "center" }}
+                      spacing={2}
+                      mb={2}
+                    >
+                      <Box>
+                        <Typography
+                          variant="overline"
+                          sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", fontWeight: 700, letterSpacing: "0.08em" }}
+                        >
+                          FEATURED RESEARCH &bull; CORAZA WAF + OPENSEARCH SIEM
+                        </Typography>
+                        <Typography component="h3" variant="h6" fontWeight={700}>
+                          {featuredCyberPost.title}
+                        </Typography>
+                      </Box>
+                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        <Button
+                          id="cyber-defense-toggle-embed"
+                          size="small"
+                          variant="outlined"
+                          onClick={() => setShowEmbeddedCyberPost((prev) => !prev)}
+                          endIcon={showEmbeddedCyberPost ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                          sx={{ textTransform: "none", fontWeight: 600 }}
+                        >
+                          {showEmbeddedCyberPost ? "Hide Embedded Post" : "Show Embedded Post"}
+                        </Button>
+                        <Button
+                          component="a"
+                          href={featuredCyberPost.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="small"
+                          variant="contained"
+                          color="primary"
+                          endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
+                          sx={{ textTransform: "none", fontWeight: 600 }}
+                        >
+                          Open Full Article
+                        </Button>
+                      </Stack>
+                    </Stack>
+
+                    <Collapse in={showEmbeddedCyberPost}>
+                      <Box
+                        sx={{
+                          borderRadius: 2,
+                          overflow: "hidden",
+                          border: `1px solid ${borderColor}`,
+                          bgcolor: "#070a12",
+                          lineHeight: 0,
+                        }}
+                      >
+                        <iframe
+                          id="cyber-defense-blog-iframe"
+                          title="Cyber Defense Research — Coraza WAF v3 & OpenSearch Security Analytics"
+                          src={featuredCyberPost.url}
+                          loading="lazy"
+                          sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                          style={{
+                            width: "100%",
+                            height: "580px",
+                            border: "none",
+                            display: "block",
+                            backgroundColor: "#070a12",
+                          }}
+                        />
+                      </Box>
+                    </Collapse>
+                  </Box>
+                )}
               </CardContent>
             </Card>
           ))}

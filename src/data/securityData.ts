@@ -1,5 +1,6 @@
 export const CONTACT_EMAIL = "saad@hypatian.io";
 export const BLOG_URL = "https://blog.hypatian.io";
+export const FEATURED_BLOG_POST_URL = "https://blog.hypatian.io/posts/coraza-waf-k8s-defense/";
 export const GITHUB_ORG_URL = "https://github.com/Hypatian-io";
 export const WAF_REPO_URL = "https://github.com/Hypatian-io/coraza-waf-k8s-defense";
 export const BROCHURE_PDF_URL = "/hypatian-security-audit-pricing-brochure.pdf";
@@ -36,6 +37,91 @@ export interface WorkflowPhase {
   title: string;
   detail: string;
 }
+
+export interface BlogTelemetryShot {
+  title: string;
+  caption: string;
+  imageUrl: string;
+}
+
+export interface ResearchPost {
+  id: string;
+  title: string;
+  category: string;
+  readTime: string;
+  status: "Published" | "Series";
+  url: string;
+  repoUrl?: string;
+  summary: string;
+  tags: string[];
+  previewImage?: string;
+  telemetryShots?: BlogTelemetryShot[];
+}
+
+export const RESEARCH_POSTS: ResearchPost[] = [
+  {
+    id: "coraza-waf-k8s-defense",
+    title:
+      "Building an Autonomous Cloud-Native Defense Stack: Coraza WAF v3, OpenSearch Analytics, and Automated Threat Response on Kubernetes",
+    category: "Cyber Defense",
+    readTime: "18 min read",
+    status: "Published",
+    url: FEATURED_BLOG_POST_URL,
+    repoUrl: WAF_REPO_URL,
+    summary:
+      "Step-by-step production guide to deploying pure Go Coraza WAF v3, in-memory Fluent Bit log sidecars, OWASP Top 10 mitigation, OpenSearch SIEM & Security Analytics, real-time GeoIP correlation, and self-healing attacker IP quarantine on Kubernetes.",
+    tags: [
+      "Coraza WAF v3",
+      "OpenSearch SIEM",
+      "Security Analytics",
+      "Fluent Bit",
+      "IP Quarantine",
+    ],
+    previewImage: "https://blog.hypatian.io/images/opensearch_dashboard_waf_top.png",
+    telemetryShots: [
+      {
+        title: "WAF Telemetry Overview",
+        caption: "Real-time Coraza v3 request filtering, OWASP CRS rule hits, and GeoIP source mapping.",
+        imageUrl: "https://blog.hypatian.io/images/opensearch_dashboard_waf_top.png",
+      },
+      {
+        title: "OpenSearch Security Analytics",
+        caption: "SIEM correlation detectors, burst monitors, and P1–P4 alert pipelines.",
+        imageUrl: "https://blog.hypatian.io/images/opensearch_dashboard_security_analytics.png",
+      },
+      {
+        title: "Automated IP Quarantine",
+        caption: "Dynamic SecLang blocklist enforcement with zero-downtime hot reload.",
+        imageUrl: "https://blog.hypatian.io/images/coraza_waf_blocked_ips_tab.png",
+      },
+    ],
+  },
+];
+
+export const UPCOMING_RESEARCH_SERIES: ResearchPost[] = [
+  {
+    id: "longhorn-galera-storage",
+    title: "Resilient Distributed Storage: Operating Longhorn Block Volumes & MariaDB Galera on Kubernetes",
+    category: "Systems & Infrastructure",
+    readTime: "Architecture Series",
+    status: "Series",
+    url: `${BLOG_URL}/#articles`,
+    summary:
+      "Architecting zero-data-loss multi-master relational replication across hybrid bare-metal nodes, replica engine performance tuning, and automated disaster recovery.",
+    tags: ["Longhorn", "MariaDB Galera", "Kubernetes", "HA Storage"],
+  },
+  {
+    id: "zero-trust-edge-ingress",
+    title: "Zero-Trust Edge Ingress: MetalLB Layer 2, Traefik, and Pure Client IP Preservation",
+    category: "Cyber Defense",
+    readTime: "Architecture Series",
+    status: "Series",
+    url: `${BLOG_URL}/#articles`,
+    summary:
+      "Preserving true client source IPs through Kubernetes NodePort and LoadBalancer hops using externalTrafficPolicy Local, proxy protocol, and kernel packet steering.",
+    tags: ["MetalLB", "Traefik", "Zero-Trust Ingress", "Client IP Preservation"],
+  },
+];
 
 export const CAPABILITIES: Capability[] = [
   {
