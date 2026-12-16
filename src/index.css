@@ -1,47 +1,55 @@
 :root {
-  font-family: Poppins, system-ui, sans-serif;
-  --bg-color: #f8f9fa;
-  --text-color: #173458;
+  font-family: 'Poppins', system-ui, sans-serif;
+  --bg-color: #f4f8fc;
+  --text-color: #0a335c;
+  --muted-text: #475569;
   --card-bg: #ffffff;
-  --hero-bg: linear-gradient(135deg, #ffffff 0%, #e3eaf3 100%);
-  --hero-text: #173458;
-  --footer-bg: #ffffff;
-  --footer-border: #dddddd;
-  --nav-link-color: #173458;
+  --card-border: #d8e5f1;
+  --hero-bg: linear-gradient(135deg, #0a335c 0%, #061b33 100%);
+  --hero-text: #ffffff;
+  --accent-sky: #93d1ed;
+  --footer-bg: #082341;
+  --footer-border: #133960;
+  --nav-link-color: #0a335c;
   --navbar-bg: #ffffff;
-  --nav-link-hover-color: #0b3e70;
-  --nav-link-hover-bg: rgba(11, 62, 112, 0.08);
+  --nav-link-hover-color: #0a335c;
+  --nav-link-hover-bg: rgba(10, 51, 92, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-color: #061325;
-    --text-color: #ffffff;
-    --card-bg: #0e2238;
-    --hero-bg: linear-gradient(135deg, #082a4f 0%, #061325 100%);
+    --text-color: #f1f5f9;
+    --muted-text: #94a3b8;
+    --card-bg: #0c2038;
+    --card-border: #1c3a5c;
+    --hero-bg: linear-gradient(135deg, #0a335c 0%, #051426 100%);
     --hero-text: #ffffff;
-    --footer-bg: #082a4f;
-    --footer-border: #162c45;
-    --nav-link-color: #94d1ee;
-    --navbar-bg: #082a4f;
-    --nav-link-hover-color: #ffffff;
-    --nav-link-hover-bg: rgba(148, 209, 238, 0.15);
+    --accent-sky: #93d1ed;
+    --footer-bg: #051121;
+    --footer-border: #153150;
+    --nav-link-color: #e2e8f0;
+    --navbar-bg: #082341;
+    --nav-link-hover-color: #93d1ed;
+    --nav-link-hover-bg: rgba(147, 209, 237, 0.14);
   }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  min-width: 100vw;
   min-height: 100vh;
   background-color: var(--bg-color);
   color: var(--text-color);
+  overflow-x: hidden;
 }
 
 #root {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  min-height: 100vh;
   width: 100%;
-  height: 100%;
 }

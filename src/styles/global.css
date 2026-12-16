@@ -2,50 +2,32 @@ body, html {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   overflow-x: hidden;
   background-color: var(--bg-color);
   font-family: 'Poppins', sans-serif;
   color: var(--text-color);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .app-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
   min-height: 100vh;
   width: 100%;
 }
 
 .hero-section {
   background: var(--hero-bg);
-  text-align: center;
   color: var(--hero-text);
   width: 100%;
-  display: flex;
-  justify-content: center;
-  transition: background 0.3s ease, color 0.3s ease;
-}
-
-.logo {
-  max-width: 180px;
-  height: auto;
-  margin-bottom: 20px;
-}
-
-.hero-image {
-  max-width: 100%;
-  border-radius: 10px;
+  border-bottom: 3px solid var(--accent-sky);
 }
 
 .footer {
-  text-align: center;
-  padding: 20px;
   background-color: var(--footer-bg);
-  color: var(--text-color);
+  color: #cbd5e1;
   width: 100%;
-  margin-top: 40px;
+  margin-top: auto;
   border-top: 1px solid var(--footer-border);
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
