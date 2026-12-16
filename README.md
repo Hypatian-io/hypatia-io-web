@@ -1,112 +1,58 @@
-# React + TypeScript + Vite
+# Hypatian Systems LLC (`hypatian.io`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Official frontend web application for **Hypatian Systems LLC** — a cybersecurity capabilities provider specializing in **Cyber Defense**, **Penetration Testing (SAST + DAST)**, **Application Security Audits**, and **Incident Response / Computer Forensics**, alongside the authenticated Client Portal.
 
-Currently, two official plugins are available:
+- **Website:** [https://www.hypatian.io](https://www.hypatian.io)
+- **Research Blog:** [https://blog.hypatian.io](https://blog.hypatian.io)
+- **Direct Contact / Custom Quotes:** [saad@hypatian.io](mailto:saad@hypatian.io)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## Expanding the ESLint configuration
+## Site Routes
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Landing page: cybersecurity hero, 4 core capabilities, fixed-scope pentest pricing, and custom quote CTA |
+| `/services` | Full capability breakdown (Cyber Defense, Penetration Testing, Security Audits, Incident Response & Forensics) + 4-phase workflow |
+| `/pricing` | Fixed-scope Penetration Testing & Application Security Audit pricing (`$1,500` Seed/MVP, `$2,500` Early Startup, `$7,500` Growth/Scale, `$14k+` Enterprise), scope sizing matrix, and downloadable brochure PDF (`/hypatian-security-audit-pricing-brochure.pdf`) |
+| `/about` | Engineering-first cybersecurity principles and published defense research links |
+| `/contact` | Direct `saad@hypatian.io` contact and interactive quote email draft builder for pentests and custom capabilities |
+| `/login`, `/register`, `/profile`, `/corporate`, `/forgot-password`, `/reset-password` | Authenticated Client & Admin Portal |
 
-- Configure the top-level `parserOptions` property like this:
+---
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+## Local Development & Build
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```bash
+npm install
+npm run dev      # Start local Vite dev server
+npm run build    # TypeScript check (tsc -b) + production bundle into dist/
+npm run lint     # Run ESLint
 ```
 
 ---
 
-## ☸️ Homelab Kubernetes Deployment Guide
+## Homelab Kubernetes Deployment Guide
 
-This section describes the correct sequence to deploy the React + Vite frontend application onto your homelab Kubernetes cluster using **Traefik** for ingress and SSL termination.
+This application is built as a multi-stage Node 22 + Nginx Alpine container and deployed to Kubernetes behind Traefik (with Coraza v3 WAF ingress protection) and a Fluent Bit Nginx log sidecar.
 
-### Prerequisites
-* `kubectl` configured with cluster access.
-* `helm` (v3+) installed.
-* MetalLB running inside the cluster.
+### Build, Push & Rollout
 
----
-
-### Deployment Sequence
-
-#### 1. Deploy and Configure MetalLB
-Deploy the native MetalLB operator and apply IP Address Pools with L2 Advertisements:
 ```bash
-# 1. Deploy MetalLB native manifest
-kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/main/config/manifests/metallb-native.yaml
+aws ecr get-login-password --region us-east-1 \
+  | docker login --username AWS --password-stdin 259901990843.dkr.ecr.us-east-1.amazonaws.com
 
-# 2. Configure address pool and L2 advertisements
-kubectl apply -f kube/metallb-config.yaml
+docker build -t 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest .
+docker push 259901990843.dkr.ecr.us-east-1.amazonaws.com/hypatian-io-web:latest
+
+kubectl rollout restart deployment/hypatian-web -n default
+kubectl rollout status deployment/hypatian-web -n default
 ```
 
-#### 2. Create TLS Secret
-Deploy your SSL TLS certificate secret to the `default` namespace so Traefik can secure incoming connections:
-```bash
-kubectl apply -f kube/cert-secret.yaml -n default
-```
+### Initial Cluster Manifests
 
-#### 3. Install Traefik Ingress Controller
-Add the official Traefik helm repository, update cache, and deploy the controller with our LoadBalancer configurations:
-```bash
-# Add Helm repo
-helm repo add traefik https://traefik.github.io/charts
-helm repo update
-
-# Install Traefik in dedicated namespace
-helm install traefik traefik/traefik -n traefik --create-namespace -f kube/traefik-values.yaml
-```
-*Note: Verify that the LoadBalancer IP is bound correctly by running `kubectl get svc -n traefik`.*
-
-#### 4. Deploy Frontend Workloads
-Deploy the frontend React app pod deployment and its backend ClusterIP service:
 ```bash
 kubectl apply -f kube/deployment.yaml -n default
-kubectl apply -f kube/service.yaml -n default
-```
-
-#### 5. Configure Routing (Middlewares & Ingress)
-Apply the global SSL redirection middleware and bind Traefik ingress rules to route traffic from your domains:
-```bash
-# Create SSL Redirect Middleware
 kubectl apply -f kube/traefik-middlewares.yaml -n default
-
-# Create Ingress Resource
 kubectl apply -f kube/traefik-ingress.yaml -n default
 ```
-Your application will now be accessible at `https://hypatian.io` and `https://www.hypatian.io` with automatic SSL termination.
-
