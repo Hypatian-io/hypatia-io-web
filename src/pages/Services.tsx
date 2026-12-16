@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   Chip,
-  Collapse,
   Container,
   Divider,
   Grid2 as Grid,
@@ -23,8 +22,6 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import ArticleIcon from "@mui/icons-material/Article";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import {
   BLOG_URL,
   CAPABILITIES,
@@ -46,7 +43,6 @@ const Services: React.FC = () => {
   const isDark = theme.palette.mode === "dark";
   const borderColor = isDark ? "#1c3a5c" : "#d8e5f1";
   const surfaceTint = isDark ? "rgba(147, 209, 237, 0.06)" : "#f4f8fc";
-  const [showEmbeddedCyberPost, setShowEmbeddedCyberPost] = useState(true);
   const featuredCyberPost = RESEARCH_POSTS[0];
 
   return (
@@ -239,16 +235,6 @@ const Services: React.FC = () => {
                       </Box>
                       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                         <Button
-                          id="cyber-defense-toggle-embed"
-                          size="small"
-                          variant="outlined"
-                          onClick={() => setShowEmbeddedCyberPost((prev) => !prev)}
-                          endIcon={showEmbeddedCyberPost ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                          sx={{ textTransform: "none", fontWeight: 600 }}
-                        >
-                          {showEmbeddedCyberPost ? "Hide Embedded Post" : "Show Embedded Post"}
-                        </Button>
-                        <Button
                           component="a"
                           href={featuredCyberPost.url}
                           target="_blank"
@@ -263,33 +249,6 @@ const Services: React.FC = () => {
                         </Button>
                       </Stack>
                     </Stack>
-
-                    <Collapse in={showEmbeddedCyberPost}>
-                      <Box
-                        sx={{
-                          borderRadius: 2,
-                          overflow: "hidden",
-                          border: `1px solid ${borderColor}`,
-                          bgcolor: "#070a12",
-                          lineHeight: 0,
-                        }}
-                      >
-                        <iframe
-                          id="cyber-defense-blog-iframe"
-                          title="Cyber Defense Research — Coraza WAF v3 & OpenSearch Security Analytics"
-                          src={featuredCyberPost.url}
-                          loading="lazy"
-                          sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
-                          style={{
-                            width: "100%",
-                            height: "580px",
-                            border: "none",
-                            display: "block",
-                            backgroundColor: "#070a12",
-                          }}
-                        />
-                      </Box>
-                    </Collapse>
                   </Box>
                 )}
               </CardContent>

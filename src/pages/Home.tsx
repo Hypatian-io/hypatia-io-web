@@ -20,8 +20,7 @@ import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import crestDark from "../assets/hypatian_crest_dark.png";
 import PentestPricingSection from "../components/PentestPricingSection";
-import EmbeddedBlogSection from "../components/EmbeddedBlogSection";
-import { BLOG_URL, CAPABILITIES, CONTACT_EMAIL } from "../data/securityData";
+import { CAPABILITIES, CONTACT_EMAIL } from "../data/securityData";
 
 const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
   "cyber-defense": <SecurityIcon fontSize="medium" />,
@@ -78,9 +77,8 @@ const Home: React.FC = () => {
                   fontSize: { xs: "1rem", md: "1.125rem" },
                 }}
               >
-                White-box SAST, live staging DAST, cloud-native Coraza WAF &amp; OpenSearch SIEM
-                defense, and forensic incident response — delivered with reproducible PoCs and
-                code-level remediation patches.
+                White-box SAST, live staging DAST, cloud-native defense, and forensic incident
+                response — with reproducible PoCs and code-level patches.
               </Typography>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
@@ -125,22 +123,6 @@ const Home: React.FC = () => {
                 >
                   Request Custom Quote
                 </Button>
-                <Button
-                  id="hero-btn-research"
-                  component={RouterLink}
-                  to="/research"
-                  variant="text"
-                  size="large"
-                  sx={{
-                    color: "#93d1ed",
-                    fontWeight: 600,
-                    textTransform: "none",
-                    px: 2,
-                    "&:hover": { bgcolor: "rgba(147, 209, 237, 0.1)" },
-                  }}
-                >
-                  Research &amp; Blog
-                </Button>
               </Stack>
             </Grid>
 
@@ -153,42 +135,13 @@ const Home: React.FC = () => {
                 alt="Hypatian Systems Crest"
                 style={{
                   width: "100%",
-                  maxWidth: "290px",
+                  maxWidth: "260px",
                   height: "auto",
                   aspectRatio: "720 / 641",
                   objectFit: "contain",
                 }}
               />
             </Grid>
-          </Grid>
-
-          {/* Compact Technical Highlights Strip */}
-          <Grid container spacing={2} mt={5}>
-            {[
-              { label: "Fixed-Scope Pentests", value: "$1,500 – $14k+" },
-              { label: "Methodology", value: "White-Box SAST + Live DAST" },
-              { label: "Cyber Defense Stack", value: "Coraza v3 WAF + OpenSearch SIEM" },
-              { label: "Report Delivery", value: "Markdown + AES-256 PDF" },
-            ].map((stat, idx) => (
-              <Grid key={idx} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Box
-                  sx={{
-                    px: 2.25,
-                    py: 1.75,
-                    borderRadius: 2,
-                    bgcolor: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(147, 209, 237, 0.25)",
-                  }}
-                >
-                  <Typography variant="caption" sx={{ color: "#93d1ed", fontWeight: 600 }}>
-                    {stat.label}
-                  </Typography>
-                  <Typography variant="subtitle1" fontWeight={700} sx={{ color: "#ffffff", mt: 0.25 }}>
-                    {stat.value}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
           </Grid>
         </Container>
       </Box>
@@ -268,7 +221,7 @@ const Home: React.FC = () => {
                     </Typography>
 
                     <Stack spacing={1} sx={{ flexGrow: 1, mb: 2.5 }}>
-                      {cap.bullets.map((bullet, idx) => (
+                      {cap.bullets.slice(0, 2).map((bullet, idx) => (
                         <Stack key={idx} direction="row" spacing={1} alignItems="flex-start">
                           <CheckCircleOutlineIcon
                             sx={{
@@ -321,18 +274,15 @@ const Home: React.FC = () => {
           borderBottom: `1px solid ${borderColor}`,
         }}
       >
-        <PentestPricingSection />
+        <PentestPricingSection compact />
       </Box>
 
-      {/* Embedded Research & Blog Showcase (Coraza WAF + OpenSearch SIEM) */}
-      <EmbeddedBlogSection compact />
-
       {/* Direct Contact CTA */}
-      <Box component="section" sx={{ pb: { xs: 6, md: 7 }, width: "100%" }}>
+      <Box component="section" sx={{ py: { xs: 5, md: 6 }, width: "100%" }}>
         <Container maxWidth="lg">
           <Box
             sx={{
-              p: { xs: 3.5, md: 5 },
+              p: { xs: 3.5, md: 4.5 },
               borderRadius: 3,
               background: "linear-gradient(135deg, #0a335c 0%, #061b33 100%)",
               color: "#ffffff",
@@ -341,19 +291,11 @@ const Home: React.FC = () => {
           >
             <Grid container spacing={3} alignItems="center">
               <Grid size={{ xs: 12, md: 8 }}>
-                <Typography
-                  variant="overline"
-                  sx={{ color: "#93d1ed", fontWeight: 700, letterSpacing: "0.08em" }}
-                >
-                  CUSTOM ENGAGEMENTS &amp; RESEARCH
-                </Typography>
-                <Typography component="h2" variant="h4" fontWeight={700} sx={{ mt: 0.5, mb: 1.5 }}>
+                <Typography component="h2" variant="h5" fontWeight={700} sx={{ mb: 1 }}>
                   Need Cyber Defense, Incident Response, or a Custom Scope?
                 </Typography>
-                <Typography variant="body1" sx={{ color: "#dbeafe", lineHeight: 1.65 }}>
-                  For engagements outside standard fixed-scope penetration testing — including
-                  Coraza WAF &amp; OpenSearch SIEM engineering, Kubernetes hardening, incident
-                  response, and computer forensics — email{" "}
+                <Typography variant="body1" sx={{ color: "#dbeafe", lineHeight: 1.6 }}>
+                  Email{" "}
                   <Box
                     component="a"
                     href={`mailto:${CONTACT_EMAIL}`}
@@ -361,49 +303,28 @@ const Home: React.FC = () => {
                   >
                     {CONTACT_EMAIL}
                   </Box>{" "}
-                  directly for a tailored quote.
+                  for WAF/SIEM engineering, Kubernetes hardening, or custom security quotes.
                 </Typography>
               </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <Stack spacing={1.5}>
-                  <Button
-                    id="home-cta-contact"
-                    component={RouterLink}
-                    to="/contact"
-                    variant="contained"
-                    size="large"
-                    startIcon={<MailOutlineIcon />}
-                    sx={{
-                      bgcolor: "#93d1ed",
-                      color: "#061b33",
-                      fontWeight: 700,
-                      textTransform: "none",
-                      "&:hover": { bgcolor: "#b4dff3" },
-                    }}
-                  >
-                    Contact saad@hypatian.io
-                  </Button>
-                  <Button
-                    component="a"
-                    href={BLOG_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="outlined"
-                    size="large"
-                    sx={{
-                      borderColor: "rgba(147, 209, 237, 0.6)",
-                      color: "#ffffff",
-                      fontWeight: 600,
-                      textTransform: "none",
-                      "&:hover": {
-                        borderColor: "#93d1ed",
-                        bgcolor: "rgba(147, 209, 237, 0.12)",
-                      },
-                    }}
-                  >
-                    Visit blog.hypatian.io
-                  </Button>
-                </Stack>
+              <Grid size={{ xs: 12, md: 4 }} sx={{ display: "flex", justifyContent: { xs: "flex-start", md: "flex-end" } }}>
+                <Button
+                  id="home-cta-contact"
+                  component={RouterLink}
+                  to="/contact"
+                  variant="contained"
+                  size="large"
+                  startIcon={<MailOutlineIcon />}
+                  sx={{
+                    bgcolor: "#93d1ed",
+                    color: "#061b33",
+                    fontWeight: 700,
+                    textTransform: "none",
+                    px: 3,
+                    "&:hover": { bgcolor: "#b4dff3" },
+                  }}
+                >
+                  Contact saad@hypatian.io
+                </Button>
               </Grid>
             </Grid>
           </Box>

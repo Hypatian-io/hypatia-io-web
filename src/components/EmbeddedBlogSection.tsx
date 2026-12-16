@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
@@ -9,20 +9,15 @@ import {
   Container,
   Grid2 as Grid,
   Stack,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
   useTheme,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ArticleIcon from "@mui/icons-material/Article";
 import CodeIcon from "@mui/icons-material/Code";
-import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
-import UnfoldLessIcon from "@mui/icons-material/UnfoldLess";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {
   BLOG_URL,
-  FEATURED_BLOG_POST_URL,
   RESEARCH_POSTS,
   WAF_REPO_URL,
 } from "../data/securityData";
@@ -33,12 +28,9 @@ interface EmbeddedBlogSectionProps {
   defaultExpanded?: boolean;
 }
 
-type EmbedSource = "article" | "hub";
-
 const EmbeddedBlogSection: React.FC<EmbeddedBlogSectionProps> = ({
   compact = false,
   showTelemetry = false,
-  defaultExpanded = false,
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -46,11 +38,6 @@ const EmbeddedBlogSection: React.FC<EmbeddedBlogSectionProps> = ({
   const surfaceTint = isDark ? "rgba(147, 209, 237, 0.06)" : "#f4f8fc";
 
   const featured = RESEARCH_POSTS[0];
-  const [embedSource, setEmbedSource] = useState<EmbedSource>("article");
-  const [expanded, setExpanded] = useState<boolean>(defaultExpanded);
-
-  const iframeUrl = embedSource === "article" ? FEATURED_BLOG_POST_URL : `${BLOG_URL}/`;
-  const iframeHeight = expanded ? 920 : compact ? 540 : 680;
 
   return (
     <Box id="research-showcase" component="section" sx={{ py: { xs: 6, md: 8 }, width: "100%" }}>
@@ -245,120 +232,6 @@ const EmbeddedBlogSection: React.FC<EmbeddedBlogSectionProps> = ({
               </Box>
             </Grid>
           </Grid>
-        </Card>
-
-        {/* Live Embedded Blog Post Reader */}
-        <Card
-          elevation={1}
-          sx={{
-            border: `1px solid ${borderColor}`,
-            bgcolor: "background.paper",
-            overflow: "hidden",
-          }}
-        >
-          <Box
-            sx={{
-              px: 2.5,
-              py: 1.5,
-              bgcolor: isDark ? "#082341" : "#0a335c",
-              color: "#ffffff",
-              display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
-              justifyContent: "space-between",
-              alignItems: { xs: "flex-start", sm: "center" },
-              gap: 1.5,
-            }}
-          >
-            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Typography variant="subtitle2" fontWeight={700} sx={{ color: "#93d1ed" }}>
-                EMBEDDED LIVE BLOG
-              </Typography>
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={embedSource}
-                onChange={(_, val: EmbedSource | null) => {
-                  if (val) setEmbedSource(val);
-                }}
-                sx={{
-                  bgcolor: "rgba(255,255,255,0.08)",
-                  "& .MuiToggleButton-root": {
-                    color: "#cbd5e1",
-                    borderColor: "rgba(147, 209, 237, 0.3)",
-                    textTransform: "none",
-                    fontWeight: 600,
-                    px: 1.5,
-                    py: 0.4,
-                    fontSize: "0.78rem",
-                    "&.Mui-selected": {
-                      bgcolor: "#93d1ed",
-                      color: "#061b33",
-                      "&:hover": { bgcolor: "#b4dff3" },
-                    },
-                  },
-                }}
-              >
-                <ToggleButton value="article">Coraza WAF &amp; OpenSearch SIEM Post</ToggleButton>
-                <ToggleButton value="hub">blog.hypatian.io Index</ToggleButton>
-              </ToggleButtonGroup>
-            </Stack>
-
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Button
-                id="research-btn-toggle-height"
-                size="small"
-                onClick={() => setExpanded((prev) => !prev)}
-                startIcon={expanded ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
-                sx={{
-                  color: "#ffffff",
-                  borderColor: "rgba(147, 209, 237, 0.4)",
-                  textTransform: "none",
-                  fontSize: "0.78rem",
-                }}
-                variant="outlined"
-              >
-                {expanded ? "Compact View" : "Expand Reader"}
-              </Button>
-              <Button
-                component="a"
-                href={iframeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                size="small"
-                endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
-                sx={{
-                  color: "#93d1ed",
-                  textTransform: "none",
-                  fontSize: "0.78rem",
-                  fontWeight: 600,
-                }}
-              >
-                New Tab
-              </Button>
-            </Stack>
-          </Box>
-
-          <Box sx={{ width: "100%", bgcolor: "#070a12", lineHeight: 0 }}>
-            <iframe
-              id="embedded-blog-iframe"
-              title={
-                embedSource === "article"
-                  ? "Hypatian Systems Research — Coraza WAF v3 & OpenSearch SIEM Defense Stack"
-                  : "Hypatian Systems Research Blog"
-              }
-              src={iframeUrl}
-              loading="lazy"
-              sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
-              style={{
-                width: "100%",
-                height: `${iframeHeight}px`,
-                border: "none",
-                display: "block",
-                backgroundColor: "#070a12",
-                transition: "height 0.25s ease",
-              }}
-            />
-          </Box>
         </Card>
 
         {/* Optional Production Telemetry Gallery */}
