@@ -300,7 +300,22 @@ const Founder: React.FC = () => {
                   {FOUNDER_PROFILE.credentials.map((cred) => (
                     <Box key={cred.title}>
                       <Typography variant="subtitle2" fontWeight={700}>
-                        {cred.title}
+                        {"url" in cred && cred.url ? (
+                          <Box
+                            component="a"
+                            href={cred.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              color: isDark ? "#93d1ed" : "#0a335c",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            {cred.title}
+                          </Box>
+                        ) : (
+                          cred.title
+                        )}
                       </Typography>
                       <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
                         {cred.detail}

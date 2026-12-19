@@ -407,8 +407,9 @@ export const FOUNDER_PROFILE = {
       detail: "Certificate No. 2SM7B09KKM4EQGS8",
     },
     {
-      title: "USPTO Patent (Pending)",
-      detail: "Co-inventor on AI-based anomaly threat detection from service telemetry.",
+      title: "U.S. Patent No. 12,238,119 (Granted 2025)",
+      detail: "\"Determining Threats from Anomalous Events Based on Artificial Intelligence Models\" — co-inventor on AI-based anomaly threat detection from service telemetry.",
+      url: "https://ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12238119",
     },
     {
       title: "AWS re:Invent & Open Source",
