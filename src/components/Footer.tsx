@@ -47,7 +47,7 @@ const Footer: React.FC = () => {
                 Pricing Brochure (PDF)
               </Link>
               <Link component={RouterLink} to="/founder" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
-                Founder &amp; Pentest Lead
+                Lead Security Architect / Founder
               </Link>
               <Link component={RouterLink} to="/about" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
                 About Hypatian

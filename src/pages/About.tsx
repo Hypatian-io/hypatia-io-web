@@ -92,7 +92,7 @@ const About: React.FC = () => {
                   },
                 }}
               >
-                View Founder &amp; Pentest Lead Profile &rarr;
+                View Lead Security Architect / Founder Profile &rarr;
               </Button>
             </Grid>
             <Grid

@@ -15,11 +15,8 @@ import {
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import VerifiedIcon from "@mui/icons-material/Verified";
 import SchoolIcon from "@mui/icons-material/School";
-import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
+import VerifiedIcon from "@mui/icons-material/Verified";
 import saadPhoto from "../assets/saad_profile.jpg";
 import { CONTACT_EMAIL, FOUNDER_PROFILE } from "../data/securityData";
 
@@ -32,7 +29,7 @@ const Founder: React.FC = () => {
   return (
     <Box sx={{ width: "100%" }}>
       {/* Hero */}
-      <Box className="hero-section" sx={{ py: { xs: 6, md: 8 } }}>
+      <Box className="hero-section" sx={{ py: { xs: 5, md: 7 } }}>
         <Container maxWidth="lg">
           <Grid container spacing={4} alignItems="center">
             <Grid size={{ xs: 12, md: 8 }}>
@@ -40,7 +37,7 @@ const Founder: React.FC = () => {
                 variant="overline"
                 sx={{ color: "#93d1ed", fontWeight: 700, letterSpacing: "0.08em" }}
               >
-                FOUNDER &amp; PENTEST LEAD &bull; {FOUNDER_PROFILE.location.toUpperCase()}
+                {FOUNDER_PROFILE.role.toUpperCase()} &bull; {FOUNDER_PROFILE.location.toUpperCase()}
               </Typography>
               <Typography
                 component="h1"
@@ -51,16 +48,10 @@ const Founder: React.FC = () => {
                 {FOUNDER_PROFILE.name}
               </Typography>
               <Typography
-                variant="h6"
-                sx={{ color: "#93d1ed", fontWeight: 600, mt: 0.5, mb: 2 }}
-              >
-                {FOUNDER_PROFILE.role}
-              </Typography>
-              <Typography
                 variant="body1"
-                sx={{ color: "#dbeafe", maxWidth: "740px", lineHeight: 1.7, mb: 3 }}
+                sx={{ color: "#dbeafe", maxWidth: "700px", lineHeight: 1.7, mt: 1.5, mb: 3 }}
               >
-                {FOUNDER_PROFILE.summary}
+                {FOUNDER_PROFILE.intro}
               </Typography>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} flexWrap="wrap" useFlexGap>
@@ -79,7 +70,7 @@ const Founder: React.FC = () => {
                     "&:hover": { bgcolor: "#b4dff3" },
                   }}
                 >
-                  Work With Saad
+                  Get in Touch
                 </Button>
                 <Button
                   id="founder-btn-linkedin"
@@ -100,7 +91,7 @@ const Founder: React.FC = () => {
                     },
                   }}
                 >
-                  LinkedIn Profile
+                  LinkedIn
                 </Button>
                 <Button
                   id="founder-btn-aws-blog"
@@ -127,170 +118,132 @@ const Founder: React.FC = () => {
               sx={{ display: "flex", justifyContent: { xs: "center", md: "flex-end" } }}
             >
               <Box
+                component="img"
+                src={saadPhoto}
+                alt="Saad Rana at AWS re:Invent"
                 sx={{
-                  p: 1,
-                  borderRadius: 3,
-                  bgcolor: "rgba(147, 209, 237, 0.12)",
-                  border: "1px solid rgba(147, 209, 237, 0.35)",
-                  maxWidth: 280,
                   width: "100%",
+                  maxWidth: 250,
+                  height: "auto",
+                  borderRadius: 2.5,
+                  border: "1px solid rgba(147, 209, 237, 0.35)",
+                  display: "block",
+                  objectFit: "cover",
                 }}
-              >
-                <Box
-                  component="img"
-                  src={saadPhoto}
-                  alt="Saad Rana speaking at AWS re:Invent"
-                  sx={{
-                    width: "100%",
-                    height: "auto",
-                    borderRadius: 2,
-                    display: "block",
-                    objectFit: "cover",
-                  }}
-                />
-                <Typography
-                  variant="caption"
-                  sx={{ color: "#93d1ed", display: "block", textAlign: "center", mt: 1, fontWeight: 500 }}
-                >
-                  Saad Rana &bull; AWS re:Invent Instructor
-                </Typography>
-              </Box>
+              />
             </Grid>
-          </Grid>
-
-          {/* Key Credentials Strip */}
-          <Grid container spacing={2} mt={4}>
-            {FOUNDER_PROFILE.stats.map((stat) => (
-              <Grid key={stat.label} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Box
-                  sx={{
-                    px: 2.25,
-                    py: 1.75,
-                    borderRadius: 2,
-                    bgcolor: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(147, 209, 237, 0.25)",
-                    height: "100%",
-                  }}
-                >
-                  <Typography variant="caption" sx={{ color: "#93d1ed", fontWeight: 600 }}>
-                    {stat.label}
-                  </Typography>
-                  <Typography variant="subtitle1" fontWeight={700} sx={{ color: "#ffffff", mt: 0.25 }}>
-                    {stat.value}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
           </Grid>
         </Container>
       </Box>
 
       <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
-        {/* Core Practice Expertise */}
+        {/* Background & Story */}
+        <Grid container spacing={5} mb={6}>
+          <Grid size={{ xs: 12, md: 7 }}>
+            <Typography
+              variant="overline"
+              sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", fontWeight: 700, letterSpacing: "0.08em" }}
+            >
+              BACKGROUND
+            </Typography>
+            <Typography component="h2" variant="h4" fontWeight={700} sx={{ mt: 0.5, mb: 2.5 }}>
+              The Practice Behind Hypatian Systems
+            </Typography>
+            <Stack spacing={2}>
+              {FOUNDER_PROFILE.story.map((paragraph, idx) => (
+                <Typography
+                  key={idx}
+                  variant="body1"
+                  sx={{ color: "text.secondary", lineHeight: 1.75 }}
+                >
+                  {paragraph}
+                </Typography>
+              ))}
+            </Stack>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 5 }}>
+            <Card
+              elevation={0}
+              sx={{
+                border: `1px solid ${borderColor}`,
+                bgcolor: surfaceTint,
+                height: "100%",
+              }}
+            >
+              <CardContent sx={{ p: 3.5 }}>
+                <Typography
+                  variant="overline"
+                  sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", fontWeight: 700, letterSpacing: "0.08em" }}
+                >
+                  AREAS OF EXPERTISE
+                </Typography>
+                <Typography component="h3" variant="h6" fontWeight={700} sx={{ mt: 0.5, mb: 2 }}>
+                  What I Work On
+                </Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {FOUNDER_PROFILE.domains.map((domain) => (
+                    <Chip
+                      key={domain}
+                      label={domain}
+                      size="small"
+                      sx={{
+                        bgcolor: isDark ? "rgba(147, 209, 237, 0.14)" : "#ffffff",
+                        border: `1px solid ${borderColor}`,
+                        color: isDark ? "#93d1ed" : "#0a335c",
+                        fontWeight: 500,
+                        py: 1.75,
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+
+        {/* Experience Summary (Redacted non-Amazon companies) */}
         <Box mb={6}>
           <Typography
             variant="overline"
             sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", fontWeight: 700, letterSpacing: "0.08em" }}
           >
-            PRACTITIONER EXPERTISE
+            EXPERIENCE
           </Typography>
-          <Typography component="h2" variant="h4" fontWeight={700} sx={{ mt: 0.5, mb: 2.5 }}>
-            Core Security Engineering &amp; Offensive Domains
+          <Typography component="h2" variant="h4" fontWeight={700} sx={{ mt: 0.5, mb: 3 }}>
+            Where That Experience Comes From
           </Typography>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            {FOUNDER_PROFILE.domains.map((domain) => (
-              <Chip
-                key={domain}
-                label={domain}
-                sx={{
-                  bgcolor: isDark ? "rgba(147, 209, 237, 0.14)" : "#e8f3fb",
-                  color: isDark ? "#93d1ed" : "#0a335c",
-                  fontWeight: 600,
-                  py: 2.25,
-                  px: 0.75,
-                  fontSize: "0.875rem",
-                }}
-              />
+
+          <Grid container spacing={3}>
+            {FOUNDER_PROFILE.chapters.map((chapter) => (
+              <Grid key={chapter.title} size={{ xs: 12, md: 4 }} sx={{ display: "flex" }}>
+                <Card
+                  elevation={0}
+                  sx={{
+                    width: "100%",
+                    border: `1px solid ${borderColor}`,
+                    bgcolor: "background.paper",
+                  }}
+                >
+                  <CardContent sx={{ p: 3 }}>
+                    <Typography
+                      variant="caption"
+                      fontWeight={700}
+                      sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", letterSpacing: "0.04em" }}
+                    >
+                      {chapter.context.toUpperCase()}
+                    </Typography>
+                    <Typography component="h3" variant="h6" fontWeight={700} sx={{ mt: 0.5, mb: 1.25 }}>
+                      {chapter.title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.65 }}>
+                      {chapter.description}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
             ))}
-          </Stack>
-        </Box>
-
-        {/* Experience Timeline */}
-        <Box mb={6}>
-          <Stack direction="row" spacing={1.25} alignItems="center" mb={0.5}>
-            <WorkOutlineIcon sx={{ color: isDark ? "#93d1ed" : "#0b4f8c" }} />
-            <Typography
-              variant="overline"
-              sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", fontWeight: 700, letterSpacing: "0.08em" }}
-            >
-              CAREER TRACK RECORD
-            </Typography>
-          </Stack>
-          <Typography component="h2" variant="h4" fontWeight={700} sx={{ mb: 3 }}>
-            Security Leadership &amp; Engineering Experience
-          </Typography>
-
-          <Stack spacing={2.5}>
-            {FOUNDER_PROFILE.experience.map((item) => (
-              <Card
-                key={`${item.company}-${item.period}`}
-                elevation={0}
-                sx={{
-                  border: `1px solid ${borderColor}`,
-                  bgcolor: "background.paper",
-                }}
-              >
-                <CardContent sx={{ p: { xs: 2.5, md: 3.5 } }}>
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "baseline" }}
-                    spacing={0.5}
-                    mb={1.5}
-                  >
-                    <Box>
-                      <Typography component="h3" variant="h6" fontWeight={700}>
-                        {item.company}
-                      </Typography>
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight={600}
-                        sx={{ color: isDark ? "#93d1ed" : "#0b4f8c" }}
-                      >
-                        {item.role}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ textAlign: { xs: "left", sm: "right" } }}>
-                      <Typography variant="body2" fontWeight={600}>
-                        {item.period}
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                        {item.location}
-                      </Typography>
-                    </Box>
-                  </Stack>
-
-                  <Stack spacing={1}>
-                    {item.highlights.map((hl, idx) => (
-                      <Stack key={idx} direction="row" spacing={1} alignItems="flex-start">
-                        <CheckCircleOutlineIcon
-                          sx={{
-                            fontSize: 17,
-                            mt: "3px",
-                            color: isDark ? "#93d1ed" : "#0b4f8c",
-                            flexShrink: 0,
-                          }}
-                        />
-                        <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
-                          {hl}
-                        </Typography>
-                      </Stack>
-                    ))}
-                  </Stack>
-                </CardContent>
-              </Card>
-            ))}
-          </Stack>
+          </Grid>
         </Box>
 
         {/* Education & Credentials */}
@@ -307,25 +260,18 @@ const Founder: React.FC = () => {
               <CardContent sx={{ p: 3.5 }}>
                 <Stack direction="row" spacing={1.25} alignItems="center" mb={2}>
                   <SchoolIcon sx={{ color: isDark ? "#93d1ed" : "#0a335c" }} />
-                  <Typography component="h2" variant="h5" fontWeight={700}>
+                  <Typography component="h2" variant="h6" fontWeight={700}>
                     Education
                   </Typography>
                 </Stack>
-                <Stack spacing={2.5} divider={<Divider />}>
+                <Stack spacing={2} divider={<Divider />}>
                   {FOUNDER_PROFILE.education.map((edu) => (
                     <Box key={edu.school}>
                       <Typography variant="subtitle1" fontWeight={700}>
                         {edu.school}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
-                        {edu.degree}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        fontWeight={600}
-                        sx={{ color: isDark ? "#93d1ed" : "#0b4f8c", display: "block", mt: 0.5 }}
-                      >
-                        {edu.period}
+                      <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                        {edu.degree} &bull; {edu.period}
                       </Typography>
                     </Box>
                   ))}
@@ -346,14 +292,14 @@ const Founder: React.FC = () => {
               <CardContent sx={{ p: 3.5 }}>
                 <Stack direction="row" spacing={1.25} alignItems="center" mb={2}>
                   <VerifiedIcon sx={{ color: isDark ? "#93d1ed" : "#0a335c" }} />
-                  <Typography component="h2" variant="h5" fontWeight={700}>
-                    Certifications, Patents &amp; Open Source
+                  <Typography component="h2" variant="h6" fontWeight={700}>
+                    Certifications, Patent &amp; Open Source
                   </Typography>
                 </Stack>
                 <Stack spacing={2} divider={<Divider />}>
                   {FOUNDER_PROFILE.credentials.map((cred) => (
                     <Box key={cred.title}>
-                      <Typography variant="subtitle1" fontWeight={700}>
+                      <Typography variant="subtitle2" fontWeight={700}>
                         {cred.title}
                       </Typography>
                       <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
@@ -367,71 +313,54 @@ const Founder: React.FC = () => {
           </Grid>
         </Grid>
 
-        {/* Bottom CTA */}
+        {/* Simple Contact Note */}
         <Box
           sx={{
-            p: { xs: 3.5, md: 4.5 },
-            borderRadius: 3,
-            background: "linear-gradient(135deg, #0a335c 0%, #061b33 100%)",
-            color: "#ffffff",
-            border: "1px solid rgba(147, 209, 237, 0.3)",
+            p: { xs: 3, md: 4 },
+            borderRadius: 2.5,
+            border: `1px solid ${borderColor}`,
+            bgcolor: surfaceTint,
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            gap: 2,
           }}
         >
-          <Grid container spacing={3} alignItems="center">
-            <Grid size={{ xs: 12, md: 8 }}>
-              <Typography component="h2" variant="h5" fontWeight={700} sx={{ mb: 1 }}>
-                Ready to Put Principal-Level Security Engineering Behind Your Product?
-              </Typography>
-              <Typography variant="body1" sx={{ color: "#dbeafe", lineHeight: 1.6 }}>
-                Review fixed-scope penetration testing plans or email{" "}
-                <Box
-                  component="a"
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  sx={{ color: "#93d1ed", fontWeight: 700, textDecoration: "underline" }}
-                >
-                  {CONTACT_EMAIL}
-                </Box>{" "}
-                directly to scope an engagement.
-              </Typography>
-            </Grid>
-            <Grid
-              size={{ xs: 12, md: 4 }}
-              sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", justifyContent: { xs: "flex-start", md: "flex-end" } }}
+          <Box>
+            <Typography variant="h6" fontWeight={700}>
+              Have a project or scope in mind?
+            </Typography>
+            <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
+              Reach out directly at{" "}
+              <Box
+                component="a"
+                href={`mailto:${CONTACT_EMAIL}`}
+                sx={{ color: isDark ? "#93d1ed" : "#0a335c", fontWeight: 700, textDecoration: "underline" }}
+              >
+                {CONTACT_EMAIL}
+              </Box>{" "}
+              or view our fixed-scope pentest pricing.
+            </Typography>
+          </Box>
+          <Stack direction="row" spacing={1.5} flexShrink={0}>
+            <Button
+              component={RouterLink}
+              to="/pricing"
+              variant="outlined"
+              sx={{ textTransform: "none", fontWeight: 600 }}
             >
-              <Button
-                component={RouterLink}
-                to="/pricing"
-                variant="contained"
-                endIcon={<ArrowForwardIcon />}
-                sx={{
-                  bgcolor: "#93d1ed",
-                  color: "#061b33",
-                  fontWeight: 700,
-                  textTransform: "none",
-                  "&:hover": { bgcolor: "#b4dff3" },
-                }}
-              >
-                Pentest Pricing
-              </Button>
-              <Button
-                component={RouterLink}
-                to="/contact"
-                variant="outlined"
-                sx={{
-                  borderColor: "#93d1ed",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  textTransform: "none",
-                  "&:hover": {
-                    borderColor: "#ffffff",
-                    bgcolor: "rgba(147, 209, 237, 0.12)",
-                  },
-                }}
-              >
-                Contact
-              </Button>
-            </Grid>
-          </Grid>
+              Pricing
+            </Button>
+            <Button
+              component={RouterLink}
+              to="/contact"
+              variant="contained"
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              Contact
+            </Button>
+          </Stack>
         </Box>
       </Container>
     </Box>
