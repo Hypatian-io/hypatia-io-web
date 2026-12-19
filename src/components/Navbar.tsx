@@ -26,6 +26,7 @@ const NAV_ITEMS = [
   { id: "nav-btn-services", label: "Capabilities", to: "/services" },
   { id: "nav-btn-pricing", label: "Pricing", to: "/pricing" },
   { id: "nav-btn-research", label: "Research & Blog", to: "/research" },
+  { id: "nav-btn-founder", label: "Founder", to: "/founder" },
   { id: "nav-btn-about", label: "About", to: "/about" },
   { id: "nav-btn-contact", label: "Contact", to: "/contact" },
 ];
@@ -123,7 +124,8 @@ const Navbar: React.FC = () => {
                   to={item.to}
                   selected={
                     location.pathname === item.to ||
-                    (item.to === "/research" && location.pathname === "/blog")
+                    (item.to === "/research" && location.pathname === "/blog") ||
+                    (item.to === "/founder" && location.pathname === "/leadership")
                   }
                   onClick={() => setDrawerOpen(false)}
                   sx={{ borderRadius: 1 }}

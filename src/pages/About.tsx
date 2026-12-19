@@ -64,9 +64,36 @@ const About: React.FC = () => {
                 sx={{ color: "#dbeafe", mt: 1.5, maxWidth: "740px", lineHeight: 1.7 }}
               >
                 Hypatian Systems LLC is an independent cybersecurity capabilities provider founded
-                by Saad Rana. We combine deep application and infrastructure engineering with
-                offensive testing, cloud-native cyber defense, and forensic incident response.
+                by{" "}
+                <Box
+                  component={RouterLink}
+                  to="/founder"
+                  sx={{ color: "#93d1ed", fontWeight: 700, textDecoration: "underline" }}
+                >
+                  Saad Rana
+                </Box>
+                . We combine deep application and infrastructure engineering with offensive testing,
+                cloud-native cyber defense, and forensic incident response.
               </Typography>
+              <Button
+                component={RouterLink}
+                to="/founder"
+                variant="outlined"
+                size="small"
+                sx={{
+                  mt: 2.5,
+                  borderColor: "#93d1ed",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  textTransform: "none",
+                  "&:hover": {
+                    borderColor: "#ffffff",
+                    bgcolor: "rgba(147, 209, 237, 0.12)",
+                  },
+                }}
+              >
+                View Founder &amp; Pentest Lead Profile &rarr;
+              </Button>
             </Grid>
             <Grid
               size={{ xs: 12, md: 4 }}

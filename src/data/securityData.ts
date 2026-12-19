@@ -334,3 +334,163 @@ export const ENGAGEMENT_WORKFLOW: WorkflowPhase[] = [
       "Deliver Markdown + AES-256 encrypted PDF reports (key sent out-of-band), run a 60-minute technical readout, and verify your patched commits with 2 free fix re-test rounds.",
   },
 ];
+
+export interface ExperienceItem {
+  company: string;
+  role: string;
+  period: string;
+  location: string;
+  highlights: string[];
+}
+
+export interface EducationItem {
+  school: string;
+  degree: string;
+  period: string;
+}
+
+export const FOUNDER_PROFILE = {
+  name: "Saad Rana",
+  role: "Founder & Principal Penetration Testing Lead",
+  location: "Charlotte, North Carolina",
+  linkedinUrl: "https://www.linkedin.com/in/saadrana219",
+  awsBlogUrl: "https://aws.amazon.com/blogs/opensource/author/ransaad/",
+  summary:
+    "Over a decade of hands-on security engineering, offensive penetration testing, cloud-scale cyber defense, and incident response across global retail, payments, streaming, IoT, and hyperscale cloud infrastructure. Every Hypatian Systems engagement is led directly by a principal practitioner — never handed off to junior analysts.",
+  stats: [
+    { label: "Security Experience", value: "10+ Years (2013–Present)" },
+    { label: "Production Scale", value: "1.1M TPS Edge & 10,000+ AWS Accounts" },
+    { label: "USPTO Patent (Pending)", value: "AI Anomaly Threat Detection" },
+    { label: "AWS Security Specialist", value: "Cert # 2SM7B09KKM4EQGS8" },
+  ],
+  domains: [
+    "Application & Payments Security (IDOR, SAST + DAST)",
+    "Multi-CDN WAF & DDoS Engineering (Coraza v3, AWS WAF, Cloudflare)",
+    "Kubernetes & Container Security (RBAC, Vault Operator, OpenSearch)",
+    "Petabyte-Scale Security Data Lakes & SIEM",
+    "Incident Response, Threat Hunting & Digital Forensics",
+    "PCI Level 1, GDPR, COPPA & DMA Technical Controls",
+  ],
+  experience: [
+    {
+      company: "CSC Generation",
+      role: "Principal Security Engineer",
+      period: "Nov 2026 – Present",
+      location: "Charlotte, NC",
+      highlights: [
+        "Single-threaded owner of security for a portfolio of US retail brands protecting over $1B in annual revenue.",
+      ],
+    },
+    {
+      company: "Amazon — Prime Video Network Edge",
+      role: "Senior Security Engineer",
+      period: "Jun 2026 – Nov 2026",
+      location: "Denver, CO",
+      highlights: [
+        "Security lead for Prime Video's multi-CDN, cross-region Network Edge platform scaling to 1.1M TPS across CloudFront, ALBs, AWS WAF, and Shield Advanced.",
+        "Built AI-native WAF rule testing and L7 DDoS protections (AWS WAF L7AMR) for sharded global streaming infrastructure.",
+      ],
+    },
+    {
+      company: "Amazon — Consumer Payments",
+      role: "Senior Security Engineer",
+      period: "Aug 2025 – May 2026",
+      location: "Herndon, VA",
+      highlights: [
+        "Led security engineering and automation focused on comprehensive IDOR mitigation across Amazon GiftCard, AmazonPay, and foundational payments services.",
+      ],
+    },
+    {
+      company: "Amazon Web Services (AWS)",
+      role: "Senior Security Engineer — AWS Security Detective Tooling",
+      period: "Nov 2024 – Aug 2025",
+      location: "Herndon, VA",
+      highlights: [
+        "Lead Security Engineer on Network Drift Defender across 34 AWS Regions, monitoring network security baselines for 2M+ public-facing hosts backing 320+ AWS services.",
+        "Built petabyte-scale posture telemetry pipelines (Athena, Redshift, Neo4j) with automated ownership-graph alerting ticketing 8,300+ service teams within 1 hour of drift.",
+      ],
+    },
+    {
+      company: "Amazon — Payments Security Intelligence & Prime Video Security",
+      role: "Senior Security Engineer & Security Engineer II",
+      period: "Feb 2020 – Jun 2024",
+      location: "Charlotte, NC",
+      highlights: [
+        "Engineered threat detection and PCI enclave Service Control Policies across 200+ AWS accounts, and led MGM Studios acquisition security integration across 400+ AWS accounts.",
+        "Established centralized security baselining across 10,000+ Prime Video AWS accounts and 970 Elasticsearch/OpenSearch clusters; built OpenSearch SecurityCanary for CDK.",
+        "Technical lead for Incident Response and Active Defense across 5,000+ AWS accounts; operated internal WAF (JA4 fingerprinting) mitigating 5,000 req/s bot floods.",
+        "Co-inventor on USPTO pending patent for AI-based threat anomaly detection on petabyte-scale service telemetry.",
+      ],
+    },
+    {
+      company: "Amazon Devices (Ring)",
+      role: "Security Operations Engineer II",
+      period: "Oct 2018 – Feb 2020",
+      location: "Santa Monica, CA",
+      highlights: [
+        "Lead SecOps Engineer for 560 backend services, Rancher-managed containers across 1,000+ EC2 instances, and 2,000+ AWS accounts.",
+        "Implemented Cloudflare WAF protections against multi-million TPS credential-stuffing attacks on Ring OpenID auth and led CrowdStrike EDR incident response across 10M+ IoT devices.",
+      ],
+    },
+    {
+      company: "Tinder",
+      role: "Security Engineer I",
+      period: "Jun 2017 – Oct 2018",
+      location: "Greater Los Angeles Area",
+      highlights: [
+        "Led Monitoring & Incident Response (MIR) and macOS/remote digital forensics (BlackLight, Macquisition, CarbonBlack) for enterprise and AWS infrastructure.",
+        "Implemented technical controls for PCI Level 1 and GDPR compliance and deployed containerized ELK SIEM pipelines on Kubernetes over Amazon ECR.",
+      ],
+    },
+    {
+      company: "Glassdoor & Rochester Institute of Technology",
+      role: "Security Operations Engineer & Computing Security Research Assistant",
+      period: "Jan 2016 – Jan 2017",
+      location: "San Francisco Bay Area & Rochester, NY",
+      highlights: [
+        "Automated BurpSuite vulnerability scanning in Jenkins CI/CD and served on Glassdoor's Blue Team during the annual NCC Group Red Team engagement.",
+        "Conducted Computing Security research at RIT on the Extensible Vulnerability Framework (EVF) and breach incident response analysis.",
+      ],
+    },
+    {
+      company: "Tranchulas",
+      role: "Information Security Analyst",
+      period: "Jan 2013 – Aug 2015",
+      location: "Islamabad, Pakistan",
+      highlights: [
+        "Executed network and system infrastructure audits and penetration tests for enterprise clients (Central Depository Company, Zong China Mobile, ICI Paints).",
+        "Conducted global digital forensics, data recovery, and incident response as part of CERT Pakistan.",
+      ],
+    },
+  ] as ExperienceItem[],
+  education: [
+    {
+      school: "Georgia Institute of Technology",
+      degree: "Master of Science (M.S.), Cybersecurity",
+      period: "2024 – 2026",
+    },
+    {
+      school: "Rochester Institute of Technology (RIT)",
+      degree: "Bachelor of Science (B.S.), Computing Security",
+      period: "2013 – 2017",
+    },
+  ] as EducationItem[],
+  credentials: [
+    {
+      title: "Certified AWS Security Specialist",
+      detail: "Certificate No. 2SM7B09KKM4EQGS8",
+    },
+    {
+      title: "USPTO Patent (Pending)",
+      detail: "\"Determining Threats from Anomalous Events Based on Artificial Intelligence Models\"",
+    },
+    {
+      title: "AWS re:Invent 2019 Instructor & Published Author",
+      detail: "Taught observability workshops at AWS re:Invent 2019 and published on the AWS Open Source Blog for Open Distro for Elasticsearch (OpenSearch).",
+    },
+    {
+      title: "Open-Source Security Contributor",
+      detail: "Contributor to CoreOS Vault Operator (Kubernetes) and Amazon Open Distro for Elasticsearch / OpenSearch.",
+    },
+  ],
+};

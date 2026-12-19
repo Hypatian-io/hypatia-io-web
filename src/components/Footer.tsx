@@ -46,6 +46,9 @@ const Footer: React.FC = () => {
               <Link href={BROCHURE_PDF_URL} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
                 Pricing Brochure (PDF)
               </Link>
+              <Link component={RouterLink} to="/founder" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
+                Founder &amp; Pentest Lead
+              </Link>
               <Link component={RouterLink} to="/about" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
                 About Hypatian
               </Link>
@@ -58,7 +61,7 @@ const Footer: React.FC = () => {
             </Typography>
             <Stack spacing={0.85}>
               <Link component={RouterLink} to="/research" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
-                Embedded Research Hub
+                Research &amp; Publications
               </Link>
               <Link href={BLOG_URL} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ color: "#cbd5e1", fontSize: "0.875rem" }}>
                 blog.hypatian.io

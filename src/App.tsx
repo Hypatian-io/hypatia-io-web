@@ -8,6 +8,7 @@ import About from "./pages/About";
 import Services from "./pages/Services";
 import Pricing from "./pages/Pricing";
 import Research from "./pages/Research";
+import Founder from "./pages/Founder";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -51,6 +52,8 @@ const AppContent: React.FC = () => {
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/research" element={<Research />} />
             <Route path="/blog" element={<Research />} />
+            <Route path="/founder" element={<Founder />} />
+            <Route path="/leadership" element={<Founder />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
