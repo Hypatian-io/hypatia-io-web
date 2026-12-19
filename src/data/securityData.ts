@@ -341,12 +341,6 @@ export interface ExperienceChapter {
   description: string;
 }
 
-export interface EducationItem {
-  school: string;
-  degree: string;
-  period: string;
-}
-
 export const FOUNDER_PROFILE = {
   name: "Saad Rana",
   role: "Lead Security Architect / Founder",
@@ -356,9 +350,9 @@ export const FOUNDER_PROFILE = {
   intro:
     "I started in penetration testing and incident response over a decade ago, and have spent the years since building security systems, detection pipelines, and edge defenses across consumer apps, retail, and Amazon.",
   story: [
-    "My background spans both breaking applications and running the infrastructure that defends them. Early in my career, I worked in security consulting and CERT incident response — running network and web penetration tests, investigating breaches, and handling digital forensics.",
+    "My background spans both breaking applications and running the infrastructure that defends them. After studying Computing Security at Rochester Institute of Technology and starting out in enterprise penetration testing and CERT incident response, I worked on network and web security assessments, breach investigations, and digital forensics.",
     "From there I moved into product and cloud security engineering across high-traffic consumer platforms and enterprise web services, building containerized SIEM pipelines, automating vulnerability scanning in CI/CD, and managing incident response and forensics.",
-    "At Amazon and AWS, I worked across Devices, Prime Video & Studios Security, AWS Security Detective Tooling, Consumer Payments, and Prime Video Network Edge — focusing on IDOR mitigation, network posture monitoring, DDoS and WAF engineering, and large-scale threat detection.",
+    "At Amazon and AWS, I worked across Devices, Prime Video & Studios Security, AWS Security Detective Tooling, Consumer Payments, and Prime Video Network Edge — focusing on IDOR mitigation, network posture monitoring, DDoS and WAF engineering, and large-scale threat detection — while completing an M.S. in Cybersecurity at Georgia Tech.",
     "Today I lead security architecture across a portfolio of US retail brands and run Hypatian Systems LLC, bringing that same practical, engineering-first approach to client audits, penetration tests, and defensive architecture.",
   ],
   chapters: [
@@ -389,18 +383,6 @@ export const FOUNDER_PROFILE = {
     "SIEM & Security Telemetry (OpenSearch / Elasticsearch)",
     "Incident Response & Digital Forensics",
   ],
-  education: [
-    {
-      school: "Georgia Institute of Technology",
-      degree: "M.S. in Cybersecurity",
-      period: "2024 – 2026",
-    },
-    {
-      school: "Rochester Institute of Technology (RIT)",
-      degree: "B.S. in Computing Security",
-      period: "2013 – 2017",
-    },
-  ] as EducationItem[],
   credentials: [
     {
       title: "AWS Certified Security – Specialty",

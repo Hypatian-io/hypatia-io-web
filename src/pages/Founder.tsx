@@ -7,7 +7,6 @@ import {
   CardContent,
   Chip,
   Container,
-  Divider,
   Grid2 as Grid,
   Stack,
   Typography,
@@ -15,7 +14,6 @@ import {
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
-import SchoolIcon from "@mui/icons-material/School";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import saadPhoto from "../assets/saad_profile.jpg";
 import { CONTACT_EMAIL, FOUNDER_PROFILE } from "../data/securityData";
@@ -246,87 +244,52 @@ const Founder: React.FC = () => {
           </Grid>
         </Box>
 
-        {/* Education & Credentials */}
-        <Grid container spacing={3} mb={6}>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <Card
-              elevation={0}
-              sx={{
-                height: "100%",
-                border: `1px solid ${borderColor}`,
-                bgcolor: surfaceTint,
-              }}
-            >
-              <CardContent sx={{ p: 3.5 }}>
-                <Stack direction="row" spacing={1.25} alignItems="center" mb={2}>
-                  <SchoolIcon sx={{ color: isDark ? "#93d1ed" : "#0a335c" }} />
-                  <Typography component="h2" variant="h6" fontWeight={700}>
-                    Education
-                  </Typography>
-                </Stack>
-                <Stack spacing={2} divider={<Divider />}>
-                  {FOUNDER_PROFILE.education.map((edu) => (
-                    <Box key={edu.school}>
-                      <Typography variant="subtitle1" fontWeight={700}>
-                        {edu.school}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                        {edu.degree} &bull; {edu.period}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Card
-              elevation={0}
-              sx={{
-                height: "100%",
-                border: `1px solid ${borderColor}`,
-                bgcolor: "background.paper",
-              }}
-            >
-              <CardContent sx={{ p: 3.5 }}>
-                <Stack direction="row" spacing={1.25} alignItems="center" mb={2}>
-                  <VerifiedIcon sx={{ color: isDark ? "#93d1ed" : "#0a335c" }} />
-                  <Typography component="h2" variant="h6" fontWeight={700}>
-                    Certifications, Patent &amp; Open Source
-                  </Typography>
-                </Stack>
-                <Stack spacing={2} divider={<Divider />}>
-                  {FOUNDER_PROFILE.credentials.map((cred) => (
-                    <Box key={cred.title}>
-                      <Typography variant="subtitle2" fontWeight={700}>
-                        {"url" in cred && cred.url ? (
-                          <Box
-                            component="a"
-                            href={cred.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            sx={{
-                              color: isDark ? "#93d1ed" : "#0a335c",
-                              textDecoration: "underline",
-                            }}
-                          >
-                            {cred.title}
-                          </Box>
-                        ) : (
-                          cred.title
-                        )}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
-                        {cred.detail}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+        {/* Certifications, Patent & Open Source */}
+        <Box mb={6}>
+          <Card
+            elevation={0}
+            sx={{
+              border: `1px solid ${borderColor}`,
+              bgcolor: "background.paper",
+            }}
+          >
+            <CardContent sx={{ p: 3.5 }}>
+              <Stack direction="row" spacing={1.25} alignItems="center" mb={2.5}>
+                <VerifiedIcon sx={{ color: isDark ? "#93d1ed" : "#0a335c" }} />
+                <Typography component="h2" variant="h6" fontWeight={700}>
+                  Certifications, Patent &amp; Open Source
+                </Typography>
+              </Stack>
+              <Grid container spacing={3}>
+                {FOUNDER_PROFILE.credentials.map((cred) => (
+                  <Grid key={cred.title} size={{ xs: 12, md: 4 }}>
+                    <Typography variant="subtitle2" fontWeight={700}>
+                      {"url" in cred && cred.url ? (
+                        <Box
+                          component="a"
+                          href={cred.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            color: isDark ? "#93d1ed" : "#0a335c",
+                            textDecoration: "underline",
+                          }}
+                        >
+                          {cred.title}
+                        </Box>
+                      ) : (
+                        cred.title
+                      )}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5, lineHeight: 1.6 }}>
+                      {cred.detail}
+                    </Typography>
+                  </Grid>
+                ))}
+              </Grid>
+            </CardContent>
+          </Card>
+        </Box>
 
         {/* Simple Contact Note */}
         <Box
